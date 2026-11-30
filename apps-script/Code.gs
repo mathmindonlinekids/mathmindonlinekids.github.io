@@ -2,6 +2,7 @@
 // 1) Change TEACHER_KEY below to your own secret word (only you should know it).
 // 2) Deploy → New deployment → Web app → Execute as: Me, Who has access: Anyone → Deploy.
 // 3) Copy the Web app URL (ends with /exec) and send it to Claude.
+// After changing this code: Deploy → Manage deployments → pencil → Version: New version → Deploy (the URL stays the same).
 
 const TEACHER_KEY = 'CHANGE-ME';
 
@@ -15,8 +16,29 @@ function sheet_(name, head) {
   return sh;
 }
 
+const LEAD_HEAD = ['time','parent','email','phone','grade','state','tz','goal','lang','page'];
+
+// Free-diagnostic request from the public site (index.html, ru/index.html): one row in sheet "Leads" + an email to the sheet owner.
+function lead_(d) {
+  const cut = v => String(v == null ? '' : v).replace(/^[=+\-@]/, "'$&").slice(0, 200);
+  if (!cut(d.parent) || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(d.email || ''))) return ContentService.createTextOutput('bad');
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    sheet_('Leads', LEAD_HEAD).appendRow([new Date(), cut(d.parent), cut(d.email), cut(d.phone), cut(d.grade), cut(d.state), cut(d.tz), cut(d.goal), cut(d.lang), cut(d.page)]);
+  } finally { lock.releaseLock(); }
+  try {
+    const owner = Session.getEffectiveUser().getEmail();
+    if (owner) MailApp.sendEmail(owner, 'MathMind: new diagnostic request from ' + cut(d.parent),
+      ['Parent: ' + cut(d.parent), 'Email: ' + cut(d.email), 'Phone: ' + cut(d.phone), 'Grade: ' + cut(d.grade),
+       'State: ' + cut(d.state), 'Time zone: ' + cut(d.tz), 'Goal: ' + cut(d.goal), 'Site language: ' + cut(d.lang)].join('\n'));
+  } catch (err) {}
+  return ContentService.createTextOutput('ok');
+}
+
 function doPost(e) {
   const d = JSON.parse(e.postData.contents);
+  if (d && d.type === 'lead') return lead_(d);
   if (!d || !/^[a-z0-9]{3,20}$/i.test(String(d.kid || ''))) return ContentService.createTextOutput('bad');
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
