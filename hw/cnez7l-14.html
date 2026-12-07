@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>MathMind: Homework 14</title>
+<script src="../config.js"></script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@600;800&family=Lexend:wght@400;500;700&display=swap">
+<style>
+:root{
+  --paper:#F4F7FC; --grid:#DCE5F3; --card:#FFFFFF; --ink:#1D2B4F; --muted:#5A6788; --line:#C9D4E8;
+  --acc:#1B998B; --acc-soft:#D5F0EC; --warm:#E4572E; --warm-soft:#FBE3DB; --gold:#F2B134; --gold-soft:#FDF0D2;
+  --p1:#D5F0EC; --p2:#FDF0D2; --p3:#E9E3FA;
+  --ok:#1E8A4C; --ok-soft:#DDF3E5; --bad:#C2372B; --bad-soft:#FBE1DE;
+  --shadow:0 1px 0 var(--line), 0 6px 18px rgba(29,43,79,.07);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#141C30; --grid:#1D2742; --card:#1B2440; --ink:#E9EEF9; --muted:#A3AECB; --line:#2E3A5E;
+    --acc:#3CC7B6; --acc-soft:#173A39; --warm:#FF7A55; --warm-soft:#3E2622; --gold:#F5C25A; --gold-soft:#3A3020;
+    --p1:#173A39; --p2:#3A3020; --p3:#2C2548;
+    --ok:#4CCB7F; --ok-soft:#173826; --bad:#FF7B6E; --bad-soft:#402221;
+    --shadow:0 1px 0 var(--line), 0 6px 18px rgba(0,0,0,.25);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#141C30; --grid:#1D2742; --card:#1B2440; --ink:#E9EEF9; --muted:#A3AECB; --line:#2E3A5E;
+  --acc:#3CC7B6; --acc-soft:#173A39; --warm:#FF7A55; --warm-soft:#3E2622; --gold:#F5C25A; --gold-soft:#3A3020;
+  --p1:#173A39; --p2:#3A3020; --p3:#2C2548;
+  --ok:#4CCB7F; --ok-soft:#173826; --bad:#FF7B6E; --bad-soft:#402221;
+  --shadow:0 1px 0 var(--line), 0 6px 18px rgba(0,0,0,.25);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;color:var(--ink);font-family:"Lexend",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:17px;line-height:1.55;padding-inline:16px;padding-block:20px 56px}
+.wrap{max-width:880px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1,h2{font-family:"Grandstander","Lexend",system-ui,sans-serif;text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,5vw,40px);font-weight:800} h2{font-size:24px;font-weight:800}
+p{margin:0}
+.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.lead{font-size:18px;max-width:64ch}
+.jump{display:flex;flex-wrap:wrap;gap:8px}
+.jump a{font-size:14px;padding:5px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none}
+.jump a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+section.card{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:22px;display:flex;flex-direction:column;gap:14px;scroll-margin-top:12px}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.cnt{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.method{background:var(--paper);border-radius:12px;padding:12px 14px;font-size:15px;border-left:4px solid var(--acc)}
+.list{display:flex;flex-direction:column}
+.it{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.it:last-child{border-bottom:none}
+.n{font-family:"Grandstander",sans-serif;font-weight:800;color:var(--muted)}
+.b{display:flex;flex-direction:column;gap:8px}
+.q{font-size:18px;max-width:64ch}
+.ex{font-family:"Grandstander",sans-serif;font-size:24px;font-variant-numeric:tabular-nums}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input.num{font:inherit;font-size:20px;font-weight:700;width:96px;padding:5px 8px;border-radius:10px;border:2px solid var(--line);background:var(--paper);color:var(--ink);text-align:center;font-variant-numeric:tabular-nums}
+input.num:focus{outline:3px solid var(--gold);outline-offset:1px;border-color:var(--ink)}
+input.num.filled{border-color:var(--acc)}
+body.teacher input.num.right{border-color:var(--ok);background:var(--ok-soft)}
+body.teacher input.num.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.btn{font:inherit;font-weight:700;font-size:15px;padding:8px 16px;border-radius:10px;border:2px solid var(--ink);background:var(--ink);color:var(--paper);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)} .btn.small{padding:5px 11px;font-size:14px}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.pair{font-size:14px;color:var(--acc);font-weight:500}
+.am{display:flex;flex-direction:column;gap:8px;padding:14px 0;border-bottom:1px solid var(--line)}
+.am:last-child{border-bottom:none}
+.am svg{max-width:100%;height:auto;display:block}
+.amgrid{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center}
+.amgrid span.l{font-size:14px;color:var(--muted)}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{border:1.5px solid var(--line);padding:6px 8px;text-align:center}
+th{font-family:"Grandstander",sans-serif;font-size:18px;background:var(--paper)}
+td input.num{width:84px;font-size:17px;padding:4px 6px}
+.done{border:2px solid var(--acc)}
+textarea{font:inherit;font-size:13px;width:100%;min-height:120px;border-radius:10px;border:2px solid var(--line);background:var(--paper);color:var(--ink);padding:10px}
+.fb{font-size:14px;min-height:1.3em;color:var(--ok)}
+.teacherbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;color:var(--muted)}
+.tpanel{display:none;flex-direction:column;gap:10px}
+body.teacher .tpanel{display:flex}
+.score{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.score div{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px}
+.score b{display:block;font-family:"Grandstander",sans-serif;font-size:22px;font-variant-numeric:tabular-nums}
+.mist{margin:0;padding-left:20px;font-size:14px}
+@media (max-width:480px){ section.card{padding:16px} .q{font-size:17px} }
+.pk button[aria-pressed="true"]{background:var(--gold-soft);border-color:var(--ink)}
+.sub{margin:0;font-size:18px;font-family:"Grandstander",sans-serif}
+.rbw{overflow-x:auto;padding-bottom:4px}
+.rb{display:inline-flex;flex-direction:column}
+.rb svg{display:block}
+.rbrow{display:flex}
+.rbrow > *{width:52px;margin:0 3px;flex:none}
+.rbrow input.num{width:52px;font-size:17px;padding:4px 2px}
+.rbrow .giv{display:inline-flex;align-items:center;justify-content:center;height:40px;border-radius:10px;border:2px solid var(--ink);font-weight:700;font-size:18px;background:var(--gold-soft)}
+.tree svg{max-width:100%;height:auto;display:block}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header style="display:flex;flex-direction:column;gap:10px">
+    <span class="eyebrow" id="eb">MathMind Online · Homework 14</span>
+    <h1>Factor or Multiple? Common Factors, Common Multiples and Equations (3 days)</h1>
+    <p class="lead">Do <b>one day at a time</b>, about 25 minutes a day. Type your answers. You will not see right or wrong here. Every answer is <b>sent to Madina automatically</b>. Use paper for thinking and drawing. You can stop and come back later.</p><p class="lead" id="hi" hidden></p>
+    <nav class="jump" aria-label="Days"><a href="#d1">Day 1 · Tue Dec 8</a><a href="#d2">Day 2 · Wed Dec 9</a><a href="#d3">Day 3 · Thu Dec 10</a><a href="#fin">Finish</a></nav>
+  </header>
+
+  <section class="card">
+    <h2>Remember</h2>
+    <div class="method"><b>Factor</b> = a number that <b>fits into</b> the number with no remainder. Factors of 12: 1, 2, 3, 4, 6, 12 (lollipop!). A factor is <b>never bigger</b> than the number.<br>
+    <b>Multiple</b> = what you say when you <b>skip count</b> by the number. Multiples of 4: 4, 8, 12, 16, 20 … (never ends). A multiple is <b>never smaller</b> than the number.<br>
+    <b>10 and 30:</b> 10 × 3 = 30. So <b>10 is a factor of 30</b> (small one), and <b>30 is a multiple of 10</b> (big one).<br>
+    Same number (15 and 15) → <b>both</b>. &nbsp; No fit at all (8 and 12) → <b>neither</b>.</div>
+    <div class="method"><b>Common factors</b> of 12 and 18 = numbers in <b>both</b> lollipops: 12 → 1, 2, 3, 4, 6, 12; &nbsp;18 → 1, 2, 3, 6, 9, 18. Common: <b>1, 2, 3, 6</b>. The <b>greatest common factor</b> is <b>6</b>.<br>
+    <b>Common multiples</b> of 4 and 6 = numbers in <b>both</b> trains: 4, 8, <b>12</b>, 16, 20, <b>24</b> … and 6, <b>12</b>, 18, <b>24</b> … Common: <b>12, 24, 36</b> … The <b>least common multiple</b> is <b>12</b>.</div>
+    <div class="method"><b>Equation, box way:</b> 3 × (x + 5) = 24 → the bracket is 24 ÷ 3 = 8 → x + 5 = 8 → x = 3.<br>
+    <b>Something outside the bracket?</b> Undo it first: 2 × (x + 3) + 4 = 20 → 20 − 4 = 16 → bracket = 16 ÷ 2 = 8 → x = 5. &nbsp; With <b>− 6</b> outside: <b>add</b> 6 back.<br>
+    <b>x outside too?</b> Open and collect: 3 × (x + 2) + 2x = 3x + 6 + 2x = 5x + 6.<br>
+    <b>Always check:</b> put your x back in. 2 × (5 + 3) + 4 = 16 + 4 = 20 ✓</div>
+  </section>
+
+  <section class="card" id="d1">
+    <div class="head"><h2>Day 1 · Tuesday, Dec 8</h2><span class="cnt" id="c1"></span></div>
+    <h3 class="sub">A. Factor or Multiple?</h3><div class="list" id="a1"></div>
+    <h3 class="sub">B. Common Factors and Common Multiples</h3><div class="list" id="b1"></div>
+    <h3 class="sub">C. Equations with Brackets</h3><div class="list" id="e1"></div>
+    <h3 class="sub">D. Review</h3><div class="list" id="r1"></div>
+  </section>
+
+  <section class="card" id="d2">
+    <div class="head"><h2>Day 2 · Wednesday, Dec 9</h2><span class="cnt" id="c2"></span></div>
+    <h3 class="sub">A. Factor or Multiple?</h3><div class="list" id="a2"></div>
+    <h3 class="sub">B. Common Factors and Common Multiples</h3><div class="list" id="b2"></div>
+    <h3 class="sub">C. Equations with Brackets</h3><div class="list" id="e2"></div>
+    <h3 class="sub">D. Review</h3><div class="list" id="r2"></div>
+  </section>
+
+  <section class="card" id="d3">
+    <div class="head"><h2>Day 3 · Thursday, Dec 10</h2><span class="cnt" id="c3"></span></div>
+    <h3 class="sub">A. Factor or Multiple?</h3><div class="list" id="a3"></div>
+    <h3 class="sub">B. Common Factors and Common Multiples</h3><div class="list" id="b3"></div>
+    <h3 class="sub">C. Equations with Brackets</h3><div class="list" id="e3"></div>
+    <h3 class="sub">D. Review</h3><div class="list" id="r3"></div>
+  </section>
+
+  <section class="card done" id="fin">
+    <h2>Finish</h2><p class="q" id="filled"></p>
+    <div class="row"><button class="btn" id="finish">I'm done!</button><span class="fb" id="ffb"></span></div>
+    <p class="hint" id="net"></p>
+  </section>
+</div>
+
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  const num=v=>{ const m=String(v).replace(/[^0-9]/g,''); return m===''?NaN:parseInt(m,10); };
+  const ITEMS=[];
+  const add=(id,day,sec,ans,label,pick)=>ITEMS.push({id,day,sec,ans,label:'Day '+day+': '+label,pick});
+  const val=it=>it.pick ? ($('#'+it.id).dataset.v||'') : $('#'+it.id).value.trim();
+  const ok=(it,v)=>it.pick ? v===it.ans : num(v)===it.ans;
+  const fr=(a,b)=>'<sup>'+a+'</sup>⁄<sub>'+b+'</sub>';
+  const N={};
+  const nx=host=>(N[host]=(N[host]||0)+1);
+  function rows(host,day,sec,pref,items){
+    items.forEach((it,k)=>{ const n=nx(host), id=pref+k;
+      $(host).insertAdjacentHTML('beforeend','<div class="it"><span class="n">'+n+'.</span><div class="b"><div class="'+(it.cls||'q')+'">'+it.q+'</div><div class="row">'+it.f.map((f,j)=>'<span>'+f[0]+'</span><input class="num" id="'+id+'_'+j+'" inputmode="numeric" aria-label="'+(f[0]||'Answer')+'">'+(f[2]?'<span>'+f[2]+'</span>':'')).join('')+'</div></div></div>');
+      it.f.forEach((f,j)=>add(id+'_'+j,day,sec,f[1],it.lab+(it.f.length>1?' ('+(f[0]||j+1)+')':''))); });
+  }
+  function picks(host,day,sec,pref,items){
+    items.forEach((p,k)=>{ const n=nx(host), id=pref+k;
+      $(host).insertAdjacentHTML('beforeend','<div class="it"><span class="n">'+n+'.</span><div class="b"><div class="q">'+p[0]+'</div><div class="row pk" id="'+id+'">'+p[3].map(o=>'<button class="btn ghost" data-v="'+o+'" aria-pressed="false">'+o+'</button>').join('')+'</div></div></div>');
+      add(id,day,sec,p[1],p[2],1); });
+  }
+  function tape(n,k){ const W=300, w=W/n; let g='';
+    for(let i=0;i<n;i++) g+='<rect x="'+(10+i*w)+'" y="8" width="'+w+'" height="34" fill="'+(i<k?'var(--gold-soft)':'var(--card)')+'" stroke="var(--ink)" stroke-width="2"/>';
+    return '<svg viewBox="0 0 320 50" width="320" role="img" aria-label="bar in '+n+' equal parts, '+k+' shaded" style="display:block;max-width:100%;height:auto">'+g+'</svg>'; }
+  const TB=[['top'],['/ bottom']];
+  const SH=(n,k,what,lab)=>({q:tape(n,k)+'What fraction of the bar is <b>'+what+'</b>?',f:[['top',what==='yellow'?k:n-k],['/ bottom',n]],lab});
+  const PART=(q,one,ans,unit,lab)=>({q,f:[['one part =',one],['answer =',ans,unit||'']],lab});
+  const EQ=(a,b,c,d,ans,lab)=>({q:fr(a,b)+' = '+fr(c,d),cls:'ex',f:[['□ =',ans]],lab});
+  const MON=(q,d,c,lab)=>({q,f:[['$',d],['.',c]],lab});
+  const X=(q,a,lab)=>({q,cls:'ex',f:[['=',a]],lab:lab||q});
+  const PAIRS=(n,ps)=>({q:'Lollipop for <b>'+n+'</b>: write every factor pair.',f:ps.map(p=>[p[0]+' ×',p[1]]),lab:'factor pairs of '+n});
+  const TRAIN=(k,a,b)=>({q:'Multiples of <b>'+k+'</b>: '+k+', '+(2*k)+', □, '+(4*k)+', □ …',f:[['3rd =',a],['5th =',b]],lab:'multiples of '+k});
+  const BRK=(q,a,lab)=>({q,cls:'ex',f:[['□ =',a]],lab});
+  const EQN=(q,a,lab)=>({q:'Equation: <span class="ex">'+q+'</span>',f:[['x =',a]],lab:lab||q});
+  const REM=(a,b,qq,r)=>({q:'Divide with a remainder: <span class="ex">'+a+' ÷ '+b+'</span>',f:[['',qq],['R',r]],lab:a+' ÷ '+b});
+  const FT=(ft,inch,ans)=>({q:'<b>'+ft+' ft '+inch+' in</b> = □ inches <span class="hint">(1 foot = 12 inches)</span>',f:[['',ans,'in']],lab:ft+' ft '+inch+' in → in'});
+
+  const EQ2=(q,lab1,a1,a2,lab)=>({q:'Equation: <span class="ex">'+q+'</span>',f:[[lab1,a1],['x =',a2]],lab:lab||q});
+  const EQ3=(q,a,b,c,rhs,lab)=>({q:'Equation: <span class="ex">'+q+'</span> <span class="hint">(open the brackets first)</span>',f:[['open:',a,'x +'],['',b,'= '+rhs],['x =',c]],lab:lab||q});
+  const RECT=(l,w,u,lab)=>({q:'A rectangle is <b>'+l+' '+u+'</b> by <b>'+w+' '+u+'</b>. Find the perimeter and the area.',f:[['perimeter =',2*(l+w),u],['area =',l*w,'sq '+u]],lab:lab||('rectangle '+l+'×'+w)});
+  const TWO=(q,l1,a1,l2,a2,lab)=>({q,f:[[l1,a1],[l2,a2]],lab});
+
+  const SEC={a:'Factor or multiple',b:'Common factors & multiples',e:'Equations with brackets',r:'Review'};
+  const FMB=['factor','multiple','both','neither'];
+  const FM=(a,b,ans)=>['<span class="ex">'+a+'</span> is a ___ of <span class="ex">'+b+'</span>.',ans,a+' is a ___ of '+b,FMB];
+  const CF=(a,b,fa,fb,cf,lab)=>({q:'Factors of <b>'+a+'</b>: '+fa+'.<br>Factors of <b>'+b+'</b>: '+fb+'.<br>Write the <b>common factors</b> from smallest to biggest, then the <b>greatest</b> one.',f:cf.map(v=>['',v]).concat([['greatest common factor =',cf[cf.length-1]]]),lab:lab||('common factors of '+a+' and '+b)});
+  const CM=(a,b,c1,c2,hint,lab)=>({q:'Common multiples of <b>'+a+'</b> and <b>'+b+'</b>. '+(hint||'<span class="hint">(Write both trains on paper.)</span>')+'<br>Write the first <b>two</b> common multiples, then the <b>least</b> one.',f:[['',c1],['',c2],['least common multiple =',c1]],lab:lab||('common multiples of '+a+' and '+b)});
+  const OUT=(q,lab1,a1,a2,lab)=>EQ2(q,lab1,a1,a2,lab);
+
+  /* ---------- DAY 1 ---------- */
+  picks('#a1',1,'a','fm1',[FM(6,18,'factor'),FM(18,6,'multiple'),FM(40,8,'multiple'),FM(7,35,'factor'),FM(9,12,'neither'),FM(15,15,'both')]);
+  rows('#a1',1,'a','a1',[PAIRS(18,[[1,18],[2,9],[3,6]]),{q:'Multiples of <b>6</b>: 6, □, □, □, □ …',f:[['',12],['',18],['',24],['',30]],lab:'first 5 multiples of 6'}]);
+  picks('#a1',1,'a','ap1',[['Which number is a <b>multiple</b> of <b>6</b>?','24','multiple of 6',['2','3','24','1']],['Which number is a <b>factor</b> of <b>6</b>?','3','factor of 6',['12','3','18','36']]]);
+  rows('#b1',1,'b','b1',[CF(12,18,'1, 2, 3, 4, 6, 12','1, 2, 3, 6, 9, 18',[1,2,3,6]),
+    CM(4,6,12,24,'<span class="hint">(4, 8, 12, 16, 20, 24 … and 6, 12, 18, 24 …)</span>')]);
+  picks('#b1',1,'b','bp1',[['Is <b>4</b> a common factor of <b>12</b> and <b>18</b>?','No','4 common factor of 12 and 18?',['Yes','No']]]);
+  rows('#e1',1,'e','e1',[EQ2('4 × (x + 2) = 32','bracket =',8,6,'4(x+2) = 32'),EQ2('5 × (x − 3) = 30','bracket =',6,9,'5(x−3) = 30'),
+    OUT('3 × (x + 4) + 5 = 35','3 × (x + 4) =',30,6,'3(x+4)+5 = 35'),OUT('2 × (x + 7) − 6 = 24','2 × (x + 7) =',30,8,'2(x+7)−6 = 24'),
+    EQ3('3 × (x + 2) + 2x = 31',5,6,5,31,'3(x+2)+2x = 31'),EQN('⭐ 4 × (x + 1) = x + 19',5,'4(x+1) = x+19')]);
+  rows('#r1',1,'r','r1',[X('600 − 358',242),PART('Find <b>'+fr(2,3)+' of 27</b>.',9,18,'','2/3 of 27'),EQ(3,4,'□',12,9,'3/4 = □/12'),
+    {q:'<span class="ex">8 × 14 − 8 × 4 = 8 × □ = □</span>',f:[['□ =',10],['=',80]],lab:'8×14 − 8×4'},
+    TWO('A rectangle has a perimeter of <b>24 cm</b>. One side is <b>8 cm</b>. <span class="hint">(Half the perimeter = one long side + one short side.)</span>','other side =',4,'area =',32,'P 24, side 8')]);
+  picks('#r1',1,'r','rp1',[['Is <b>432</b> divisible by <b>3</b>? <span class="hint">(Add the digits.)</span>','Yes','432 ÷ 3?',['Yes','No']]]);
+
+  /* ---------- DAY 2 ---------- */
+  picks('#a2',2,'a','fm2',[FM(8,48,'factor'),FM(48,8,'multiple'),FM(36,9,'multiple'),FM(12,12,'both'),FM(10,25,'neither'),FM(5,45,'factor')]);
+  rows('#a2',2,'a','a2',[PAIRS(24,[[1,24],[2,12],[3,8],[4,6]]),{q:'Multiples of <b>8</b>: 8, □, □, □, □ …',f:[['',16],['',24],['',32],['',40]],lab:'first 5 multiples of 8'}]);
+  picks('#a2',2,'a','ap2',[['Which number is <b>NOT</b> a factor of <b>20</b>?','8','not a factor of 20',['4','5','8','10']],['Which number is <b>NOT</b> a multiple of <b>4</b>?','30','not a multiple of 4',['16','28','30','40']]]);
+  rows('#b2',2,'b','b2',[CF(16,24,'1, 2, 4, 8, 16','use your lollipop for 24 above',[1,2,4,8]),CM(3,5,15,30),
+    {q:'Pencils come in boxes of <b>6</b>. Erasers come in boxes of <b>4</b>. Ava wants the <b>same number</b> of pencils and erasers. What is the <b>smallest</b> number she can buy of each?',f:[['',12]],lab:'pencils 6 / erasers 4 (LCM)'}]);
+  picks('#b2',2,'b','bp2',[['Is <b>24</b> a common multiple of <b>6</b> and <b>8</b>?','Yes','24 common multiple of 6 and 8?',['Yes','No']]]);
+  rows('#e2',2,'e','e2',[EQ2('6 × (x + 3) = 54','bracket =',9,6,'6(x+3) = 54'),EQ2('4 × (x − 5) = 28','bracket =',7,12,'4(x−5) = 28'),
+    OUT('5 × (x + 2) + 4 = 49','5 × (x + 2) =',45,7,'5(x+2)+4 = 49'),OUT('3 × (x + 6) − 9 = 21','3 × (x + 6) =',30,4,'3(x+6)−9 = 21'),
+    EQ3('4 × (x + 3) + x = 42',5,12,6,42,'4(x+3)+x = 42'),EQN('⭐ 5 × (x + 2) = 2x + 22',4,'5(x+2) = 2x+22')]);
+  rows('#r2',2,'r','r2',[X('900 − 645',255),PART('Find <b>'+fr(3,8)+' of 40</b>.',5,15,'','3/8 of 40'),EQ(2,3,'□',18,12,'2/3 = □/18'),
+    {q:'Smart way: <span class="ex">49 × 3 = 50 × 3 − □ = □</span>',f:[['□ =',3],['49 × 3 =',147]],lab:'49 × 3'},
+    FT(3,7,43),{q:'A bike costs <b>$96</b>. It costs <b>4 times as much</b> as a helmet. How much is the helmet?',f:[['$',24]],lab:'times as much (÷)'}]);
+  picks('#r2',2,'r','rp2',[['Is <b>516</b> divisible by <b>6</b>? <span class="hint">(even AND divisible by 3)</span>','Yes','516 ÷ 6?',['Yes','No']]]);
+
+  /* ---------- DAY 3 ---------- */
+  picks('#a3',3,'a','fm3',[FM(9,63,'factor'),FM(63,9,'multiple'),FM(50,10,'multiple'),FM(6,20,'neither'),FM(1,17,'factor'),FM(21,21,'both')]);
+  rows('#a3',3,'a','a3',[PAIRS(36,[[1,36],[2,18],[3,12],[4,9],[6,6]]),{q:'Multiples of <b>9</b>: 9, □, □, □, □ …',f:[['',18],['',27],['',36],['',45]],lab:'first 5 multiples of 9'}]);
+  picks('#a3',3,'a','ap3',[['I am a <b>factor of 30</b> and a <b>multiple of 5</b>. I am bigger than 10 and smaller than 30. Who am I?','15','factor of 30 & multiple of 5',['15','20','25','35']]]);
+  rows('#b3',3,'b','b3',[CF(20,30,'1, 2, 4, 5, 10, 20','1, 2, 3, 5, 6, 10, 15, 30',[1,2,5,10]),CM(6,9,18,36),
+    {q:'Bus A comes every <b>4 minutes</b>. Bus B comes every <b>10 minutes</b>. Both buses come <b>now</b>. In how many minutes will they come <b>together</b> again?',f:[['',20,'minutes']],lab:'buses 4 and 10 (LCM)'},
+    {q:'⭐ Mia has <b>12</b> red beads and <b>18</b> blue beads. She makes bags that are all the <b>same</b>, with no beads left. What is the <b>greatest</b> number of bags?',f:[['',6,'bags']],lab:'beads 12 and 18 (GCF)'}]);
+  rows('#e3',3,'e','e3',[EQ2('7 × (x + 1) = 63','bracket =',9,8,'7(x+1) = 63'),EQ2('3 × (x − 6) = 27','bracket =',9,15,'3(x−6) = 27'),
+    OUT('4 × (x + 5) − 8 = 32','4 × (x + 5) =',40,5,'4(x+5)−8 = 32'),OUT('6 × (x + 1) + 5 = 59','6 × (x + 1) =',54,8,'6(x+1)+5 = 59'),
+    EQ3('2 × (x + 5) + 3x = 45',5,10,7,45,'2(x+5)+3x = 45'),EQN('⭐ 3 × (x + 4) = x + 20',4,'3(x+4) = x+20'),
+    {q:'I think of a number. I <b>add 3</b>, then <b>multiply by 5</b>. I get <b>40</b>. What is my number? <span class="hint">(Write 5 × (x + 3) = 40.)</span>',f:[['x =',5]],lab:'story 5(x+3)=40'}]);
+  rows('#r3',3,'r','r3',[X('700 − 486',214),PART('Find <b>'+fr(4,5)+' of 30</b>.',6,24,'','4/5 of 30'),EQ(5,6,'□',24,20,'5/6 = □/24'),
+    {q:'<span class="ex">12 × 7 + 12 × 3 = 12 × □ = □</span>',f:[['□ =',10],['=',120]],lab:'12×7 + 12×3'},
+    MON('You buy a pen for <b>$3.75</b> and a notebook for <b>$2.80</b>. You pay <b>$10</b>. What is your change?',3,45,'change from $10 (2 steps)'),
+    {q:'<span class="ex">36 = 2 × 2 × 3 × □</span> <span class="hint">(prime factors)</span>',f:[['□ =',3]],lab:'36 prime factors'}]);
+  picks('#r3',3,'r','rp3',[['Which number is divisible by <b>9</b>? <span class="hint">(Add the digits.)</span>','243','which ÷ 9',['243','244','245','246']]]);
+
+  /* state + sending (one row per answer box) */
+  const QS=new URLSearchParams(location.search); const KID=(QS.get('k')||'').replace(/[^a-z0-9]/gi,''); const NAME=(QS.get('n')||'').slice(0,30);
+  const URL_=(window.MATHMIND||{}).SCRIPT_URL||''; const HW='hw14';
+  if(NAME){ $('#hi').hidden=false; $('#hi').textContent='Hi, '+NAME+'! ★'; $('#eb').textContent='MathMind Online · '+NAME+' · Homework 14'; }
+  const SK='mm-hw14-'+(KID||'x');
+  let S={v:{},sent:{},queue:[],tries:{}}; try{ S=Object.assign(S,JSON.parse(localStorage.getItem(SK)||'{}')); }catch(e){}
+  const save=()=>{ try{ localStorage.setItem(SK,JSON.stringify(S)); }catch(e){} };
+  function post(o){ return fetch(URL_,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}); }
+  function flush(){ if(!URL_||!KID||!S.queue.length){ net(); return; } const batch=S.queue.slice();
+    batch.reduce((p,o)=>p.then(()=>post(o).then(()=>{ S.queue.shift(); save(); })),Promise.resolve()).catch(()=>{}).finally(net); }
+  function net(){ $('#net').textContent = !KID ? 'This link has no student code. Ask Madina for your personal link.' : (S.queue.length ? 'Waiting for the internet to send '+S.queue.length+' answer(s)…' : 'All answers are sent ✓'); }
+  function queue(o){ o.kid=KID; o.ts=new Date().toISOString(); S.queue.push(o); save(); flush(); }
+  const timers={};
+  function sendQ(it){ const v=val(it); if(v==='') return; if(S.sent[it.id]===v) return;
+    S.sent[it.id]=v; S.tries[it.id]=(S.tries[it.id]||0)+1; save();
+    queue({type:'hw',day:HW,item:it.id,section:'Day '+it.day+' '+SEC[it.sec],q:it.label+' → верно: '+it.ans,answer:v,correct:ok(it,v),firstTry:S.tries[it.id]===1,tries:S.tries[it.id]}); }
+  const changed=it=>{ clearTimeout(timers[it.id]); timers[it.id]=setTimeout(()=>sendQ(it),1500); };
+  ITEMS.forEach(it=>{ const el=$('#'+it.id);
+    if(it.pick){ const setv=v=>{ el.dataset.v=v; el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v)); }; if(S.v[it.id]) setv(S.v[it.id]);
+      el.querySelectorAll('button').forEach(b=>b.onclick=()=>{ setv(b.dataset.v); S.v[it.id]=b.dataset.v; save(); counts(); changed(it); }); }
+    else { if(S.v[it.id]!==undefined) el.value=S.v[it.id]; el.classList.toggle('filled',el.value.trim()!=='');
+      el.addEventListener('input',()=>{ S.v[it.id]=el.value; el.classList.toggle('filled',el.value.trim()!==''); save(); counts(); changed(it); });
+      el.addEventListener('blur',()=>{ clearTimeout(timers[it.id]); sendQ(it); }); } });
+  function counts(){ [1,2,3].forEach(d=>{ const its=ITEMS.filter(i=>i.day===d); $('#c'+d).textContent=its.filter(i=>val(i)!=='').length+' of '+its.length+' filled'; });
+    const tot=ITEMS.filter(i=>val(i)!=='').length; $('#filled').textContent='You filled '+tot+' of '+ITEMS.length+' answers.'+(tot<ITEMS.length?' Check if you missed any!':' Great work!'); }
+  counts(); flush(); window.addEventListener('online',flush);
+  if(URL_&&KID) fetch(URL_+'?kid='+encodeURIComponent(KID)+'&hw='+encodeURIComponent(HW)).then(r=>r.json()).then(d=>{ if(!d||!d.answers) return;
+    ITEMS.forEach(it=>{ const raw=d.answers[it.id]; if(raw===undefined||raw===null||raw===''||val(it)!=='') return; const v=String(raw); const el=$('#'+it.id);
+      if(it.pick){ el.dataset.v=v; el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v)); } else { el.value=v; el.classList.add('filled'); }
+      S.v[it.id]=v; S.sent[it.id]=v; S.tries[it.id]=S.tries[it.id]||1; });
+    save(); counts(); }).catch(()=>{});
+  $('#finish').onclick=()=>{ ITEMS.forEach(sendQ); const done=ITEMS.filter(i=>val(i)!==''); const right=done.filter(i=>ok(i,val(i))).length;
+    queue({type:'hwdone',day:HW,item:'FINISH',section:'',q:'Homework 14',answer:done.length+' of '+ITEMS.length+' answered',score:right,total:ITEMS.length});
+    $('#ffb').textContent='Thank you! Your homework is sent to Madina ★'; };
+})();
+</script>
+</body>
+</html>
