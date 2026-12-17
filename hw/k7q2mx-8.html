@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>MathMind: Homework 8</title>
+<script src="../config.js"></script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@600;800&family=Lexend:wght@400;500;700&display=swap">
+<style>
+:root{
+  --paper:#F4F7FC; --grid:#DCE5F3; --card:#FFFFFF; --ink:#1D2B4F; --muted:#5A6788; --line:#C9D4E8;
+  --acc:#1B998B; --acc-soft:#D5F0EC; --warm:#E4572E; --warm-soft:#FBE3DB; --gold:#F2B134; --gold-soft:#FDF0D2; --oly:#7A5BD6; --oly-soft:#E9E3FA;
+  --p1:#D5F0EC; --p2:#FDF0D2; --p3:#E9E3FA;
+  --ok:#1E8A4C; --ok-soft:#DDF3E5; --bad:#C2372B; --bad-soft:#FBE1DE;
+  --shadow:0 1px 0 var(--line), 0 6px 18px rgba(29,43,79,.07);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#141C30; --grid:#1D2742; --card:#1B2440; --ink:#E9EEF9; --muted:#A3AECB; --line:#2E3A5E;
+    --acc:#3CC7B6; --acc-soft:#173A39; --warm:#FF7A55; --warm-soft:#3E2622; --gold:#F5C25A; --gold-soft:#3A3020; --oly:#A58BF0; --oly-soft:#2C2548;
+    --p1:#173A39; --p2:#3A3020; --p3:#2C2548;
+    --ok:#4CCB7F; --ok-soft:#173826; --bad:#FF7B6E; --bad-soft:#402221;
+    --shadow:0 1px 0 var(--line), 0 6px 18px rgba(0,0,0,.25);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#141C30; --grid:#1D2742; --card:#1B2440; --ink:#E9EEF9; --muted:#A3AECB; --line:#2E3A5E;
+  --acc:#3CC7B6; --acc-soft:#173A39; --warm:#FF7A55; --warm-soft:#3E2622; --gold:#F5C25A; --gold-soft:#3A3020; --oly:#A58BF0; --oly-soft:#2C2548;
+  --p1:#173A39; --p2:#3A3020; --p3:#2C2548;
+  --ok:#4CCB7F; --ok-soft:#173826; --bad:#FF7B6E; --bad-soft:#402221;
+  --shadow:0 1px 0 var(--line), 0 6px 18px rgba(0,0,0,.25);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;color:var(--ink);font-family:"Lexend",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:17px;line-height:1.55;padding-inline:16px;padding-block:20px 56px}
+.wrap{max-width:880px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1,h2{font-family:"Grandstander","Lexend",system-ui,sans-serif;text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,5vw,40px);font-weight:800} h2{font-size:24px;font-weight:800}
+p{margin:0}
+.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.lead{font-size:18px;max-width:64ch}
+.jump{display:flex;flex-wrap:wrap;gap:8px}
+.jump a{font-size:14px;padding:5px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none}
+.jump a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+section.card{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:22px;display:flex;flex-direction:column;gap:14px;scroll-margin-top:12px}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.cnt{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.method{background:var(--paper);border-radius:12px;padding:12px 14px;font-size:15px;border-left:4px solid var(--acc)}
+.list{display:flex;flex-direction:column}
+.it{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.it:last-child{border-bottom:none}
+.n{font-family:"Grandstander",sans-serif;font-weight:800;color:var(--muted)}
+.b{display:flex;flex-direction:column;gap:8px}
+.q{font-size:18px;max-width:64ch}
+.ex{font-family:"Grandstander",sans-serif;font-size:24px;font-variant-numeric:tabular-nums}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input.num{font:inherit;font-size:20px;font-weight:700;width:96px;padding:5px 8px;border-radius:10px;border:2px solid var(--line);background:var(--paper);color:var(--ink);text-align:center;font-variant-numeric:tabular-nums}
+input.num:focus{outline:3px solid var(--gold);outline-offset:1px;border-color:var(--ink)}
+input.num.filled{border-color:var(--acc)}
+body.teacher input.num.right{border-color:var(--ok);background:var(--ok-soft)}
+body.teacher input.num.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.btn{font:inherit;font-weight:700;font-size:15px;padding:8px 16px;border-radius:10px;border:2px solid var(--ink);background:var(--ink);color:var(--paper);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)} .btn.small{padding:5px 11px;font-size:14px}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.pair{font-size:14px;color:var(--acc);font-weight:500}
+.am{display:flex;flex-direction:column;gap:8px;padding:14px 0;border-bottom:1px solid var(--line)}
+.am:last-child{border-bottom:none}
+.am svg{max-width:100%;height:auto;display:block}
+.amgrid{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center}
+.amgrid span.l{font-size:14px;color:var(--muted)}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{border:1.5px solid var(--line);padding:6px 8px;text-align:center}
+th{font-family:"Grandstander",sans-serif;font-size:18px;background:var(--paper)}
+td input.num{width:84px;font-size:17px;padding:4px 6px}
+.done{border:2px solid var(--acc)}
+textarea{font:inherit;font-size:13px;width:100%;min-height:120px;border-radius:10px;border:2px solid var(--line);background:var(--paper);color:var(--ink);padding:10px}
+.fb{font-size:14px;min-height:1.3em;color:var(--ok)}
+.teacherbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;color:var(--muted)}
+.tpanel{display:none;flex-direction:column;gap:10px}
+body.teacher .tpanel{display:flex}
+.score{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.score div{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px}
+.score b{display:block;font-family:"Grandstander",sans-serif;font-size:22px;font-variant-numeric:tabular-nums}
+.mist{margin:0;padding-left:20px;font-size:14px}
+@media (max-width:480px){ section.card{padding:16px} .q{font-size:17px} }
+.pk button[aria-pressed="true"]{background:var(--gold-soft);border-color:var(--ink)}
+[hidden]{display:none!important}
+.shapes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.shape{border:1.5px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center}
+.hint{font-size:14px;color:var(--muted)}
+.day{font-family:"Grandstander",sans-serif;font-size:15px;color:var(--warm);font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+h3{margin:8px 0 0;font-size:19px;font-family:"Grandstander",sans-serif;border-top:2px dashed var(--line);padding-top:12px}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-family:"Grandstander",sans-serif;font-size:20px;line-height:1.05;margin:0 4px}
+.frac i{font-style:normal;border-top:2px solid var(--ink);padding-top:1px}
+</style>
+<body>
+<div class="wrap">
+  <header style="display:flex;flex-direction:column;gap:10px">
+    <span class="eyebrow" id="eb">MathMind Online · Homework 8</span>
+    <h1>Equations Every Day + Review</h1>
+    <p class="lead">Type your answers. You will not see right or wrong here. Every answer is <b>sent to Madina automatically</b>. Use paper for thinking. You can stop and come back later.</p><p class="lead" id="hi" hidden></p>
+    <p class="lead">One day at a time, about 25 minutes.</p>
+    <nav class="jump" aria-label="Days"><a href="#s1">Day 1 · Fri</a><a href="#s2">Day 2 · Sat</a><a href="#s3">Day 3 · Sun</a><a href="#s4">Day 4 · Mon</a><a href="#s5">Day 5 · Tue</a><a href="#s6">Day 6 · Wed</a><a href="#s7">Finish</a></nav>
+  </header>
+  <section class="card" id="s1">
+    <p class="day">Day 1 · Friday, Dec 18</p>
+    <div class="head"><h2>Day 1</h2><span class="cnt" id="c1"></span></div>
+    <h3>1. Equations: Do the Opposite</h3><div class="method"><b>Do the opposite:</b> − → +, + → −, × → ÷, ÷ → ×.<br><b>Two steps:</b> 3x + 5 = 29 → first undo + 5: <b>3x = 24</b> (a number!) → then x = 24 ÷ 3 = <b>8</b>.<br>Many x’s? Put them together: 2x + 4x = 6x. &nbsp; Brackets? The bracket is a box: 2 × box = 24 → box = 12.<br><b>Check:</b> put x back. 3 × 8 + 5 = 29 ✓</div><div class="list" id="d1e1"></div><div class="list" id="d1e2"></div><div class="list" id="d1e3"></div>
+    <h3>2. Review: Parts</h3><div class="method">One part first: 2/5 of 40 → 40 ÷ 5 = 8 → two parts = 16. <b>Left</b> = all − eaten. “How many?” → a number, not a fraction.</div><div class="list" id="d1f1"></div>
+    <h3>3. Review: Areas</h3><div class="method">Rectangles side by side <b>share a side</b>. Width = area ÷ height. Find the sides first, then “?”.</div><div class="list" id="d1g1"></div>
+    <h3>4. Review: Shapes and Polygons</h3><div class="method">3 questions: <b>right angles? all sides equal? pairs of parallel sides?</b> Then the best name. A square is also a rectangle, a rhombus and a parallelogram.</div><div class="list" id="d1s1"></div><div class="list" id="d1p1"></div>
+  </section>
+  <section class="card" id="s2">
+    <p class="day">Day 2 · Saturday, Dec 19</p>
+    <div class="head"><h2>Day 2</h2><span class="cnt" id="c2"></span></div>
+    <h3>1. Equations: Do the Opposite</h3><div class="method"><b>Do the opposite:</b> − → +, + → −, × → ÷, ÷ → ×.<br><b>Two steps:</b> 3x + 5 = 29 → first undo + 5: <b>3x = 24</b> (a number!) → then x = 24 ÷ 3 = <b>8</b>.<br>Many x’s? Put them together: 2x + 4x = 6x. &nbsp; Brackets? The bracket is a box: 2 × box = 24 → box = 12.<br><b>Check:</b> put x back. 3 × 8 + 5 = 29 ✓</div><div class="list" id="d2e1"></div><div class="list" id="d2e2"></div><div class="list" id="d2e3"></div>
+    <h3>2. Review: Parts</h3><div class="method">One part first: 2/5 of 40 → 40 ÷ 5 = 8 → two parts = 16. <b>Left</b> = all − eaten. “How many?” → a number, not a fraction.</div><div class="list" id="d2f1"></div>
+    <h3>3. Review: Areas</h3><div class="method">Rectangles side by side <b>share a side</b>. Width = area ÷ height. Find the sides first, then “?”.</div><div class="list" id="d2g1"></div>
+    <h3>4. Review: Shapes and Polygons</h3><div class="method">3 questions: <b>right angles? all sides equal? pairs of parallel sides?</b> Then the best name. A square is also a rectangle, a rhombus and a parallelogram.</div><div class="list" id="d2s1"></div><div class="list" id="d2p1"></div>
+  </section>
+  <section class="card" id="s3">
+    <p class="day">Day 3 · Sunday, Dec 20</p>
+    <div class="head"><h2>Day 3</h2><span class="cnt" id="c3"></span></div>
+    <h3>1. Equations: Do the Opposite</h3><div class="method"><b>Do the opposite:</b> − → +, + → −, × → ÷, ÷ → ×.<br><b>Two steps:</b> 3x + 5 = 29 → first undo + 5: <b>3x = 24</b> (a number!) → then x = 24 ÷ 3 = <b>8</b>.<br>Many x’s? Put them together: 2x + 4x = 6x. &nbsp; Brackets? The bracket is a box: 2 × box = 24 → box = 12.<br><b>Check:</b> put x back. 3 × 8 + 5 = 29 ✓</div><div class="list" id="d3e1"></div><div class="list" id="d3e2"></div><div class="list" id="d3e3"></div>
+    <h3>2. Review: Parts</h3><div class="method">One part first: 2/5 of 40 → 40 ÷ 5 = 8 → two parts = 16. <b>Left</b> = all − eaten. “How many?” → a number, not a fraction.</div><div class="list" id="d3f1"></div>
+    <h3>3. Review: Areas</h3><div class="method">Rectangles side by side <b>share a side</b>. Width = area ÷ height. Find the sides first, then “?”.</div><div class="list" id="d3g1"></div>
+    <h3>4. Review: Shapes and Polygons</h3><div class="method">3 questions: <b>right angles? all sides equal? pairs of parallel sides?</b> Then the best name. A square is also a rectangle, a rhombus and a parallelogram.</div><div class="list" id="d3s1"></div><div class="list" id="d3p1"></div>
+  </section>
+  <section class="card" id="s4">
+    <p class="day">Day 4 · Monday, Dec 21</p>
+    <div class="head"><h2>Day 4</h2><span class="cnt" id="c4"></span></div>
+    <h3>1. Equations: Do the Opposite</h3><div class="method"><b>Do the opposite:</b> − → +, + → −, × → ÷, ÷ → ×.<br><b>Two steps:</b> 3x + 5 = 29 → first undo + 5: <b>3x = 24</b> (a number!) → then x = 24 ÷ 3 = <b>8</b>.<br>Many x’s? Put them together: 2x + 4x = 6x. &nbsp; Brackets? The bracket is a box: 2 × box = 24 → box = 12.<br><b>Check:</b> put x back. 3 × 8 + 5 = 29 ✓</div><div class="list" id="d4e1"></div><div class="list" id="d4e2"></div><div class="list" id="d4e3"></div>
+    <h3>2. Review: Parts</h3><div class="method">One part first: 2/5 of 40 → 40 ÷ 5 = 8 → two parts = 16. <b>Left</b> = all − eaten. “How many?” → a number, not a fraction.</div><div class="list" id="d4f1"></div>
+    <h3>3. Review: Areas</h3><div class="method">Rectangles side by side <b>share a side</b>. Width = area ÷ height. Find the sides first, then “?”.</div><div class="list" id="d4g1"></div>
+    <h3>4. Review: Shapes and Polygons</h3><div class="method">3 questions: <b>right angles? all sides equal? pairs of parallel sides?</b> Then the best name. A square is also a rectangle, a rhombus and a parallelogram.</div><div class="list" id="d4s1"></div><div class="list" id="d4p1"></div>
+  </section>
+  <section class="card" id="s5">
+    <p class="day">Day 5 · Tuesday, Dec 22</p>
+    <div class="head"><h2>Day 5</h2><span class="cnt" id="c5"></span></div>
+    <h3>1. Equations: Do the Opposite</h3><div class="method"><b>Do the opposite:</b> − → +, + → −, × → ÷, ÷ → ×.<br><b>Two steps:</b> 3x + 5 = 29 → first undo + 5: <b>3x = 24</b> (a number!) → then x = 24 ÷ 3 = <b>8</b>.<br>Many x’s? Put them together: 2x + 4x = 6x. &nbsp; Brackets? The bracket is a box: 2 × box = 24 → box = 12.<br><b>Check:</b> put x back. 3 × 8 + 5 = 29 ✓</div><div class="list" id="d5e1"></div><div class="list" id="d5e2"></div><div class="list" id="d5e3"></div>
+    <h3>2. Review: Parts</h3><div class="method">One part first: 2/5 of 40 → 40 ÷ 5 = 8 → two parts = 16. <b>Left</b> = all − eaten. “How many?” → a number, not a fraction.</div><div class="list" id="d5f1"></div>
+    <h3>3. Review: Areas</h3><div class="method">Rectangles side by side <b>share a side</b>. Width = area ÷ height. Find the sides first, then “?”.</div><div class="list" id="d5g1"></div>
+    <h3>4. Review: Shapes and Polygons</h3><div class="method">3 questions: <b>right angles? all sides equal? pairs of parallel sides?</b> Then the best name. A square is also a rectangle, a rhombus and a parallelogram.</div><div class="list" id="d5s1"></div><div class="list" id="d5p1"></div>
+  </section>
+  <section class="card" id="s6">
+    <p class="day">Day 6 · Wednesday, Dec 23</p>
+    <div class="head"><h2>Day 6</h2><span class="cnt" id="c6"></span></div>
+    <h3>1. Equations: Do the Opposite</h3><div class="method"><b>Do the opposite:</b> − → +, + → −, × → ÷, ÷ → ×.<br><b>Two steps:</b> 3x + 5 = 29 → first undo + 5: <b>3x = 24</b> (a number!) → then x = 24 ÷ 3 = <b>8</b>.<br>Many x’s? Put them together: 2x + 4x = 6x. &nbsp; Brackets? The bracket is a box: 2 × box = 24 → box = 12.<br><b>Check:</b> put x back. 3 × 8 + 5 = 29 ✓</div><div class="list" id="d6e1"></div><div class="list" id="d6e2"></div><div class="list" id="d6e3"></div>
+    <h3>2. Review: Parts</h3><div class="method">One part first: 2/5 of 40 → 40 ÷ 5 = 8 → two parts = 16. <b>Left</b> = all − eaten. “How many?” → a number, not a fraction.</div><div class="list" id="d6f1"></div>
+    <h3>3. Review: Areas</h3><div class="method">Rectangles side by side <b>share a side</b>. Width = area ÷ height. Find the sides first, then “?”.</div><div class="list" id="d6g1"></div>
+    <h3>4. Review: Shapes and Polygons</h3><div class="method">3 questions: <b>right angles? all sides equal? pairs of parallel sides?</b> Then the best name. A square is also a rectangle, a rhombus and a parallelogram.</div><div class="list" id="d6s1"></div><div class="list" id="d6p1"></div>
+  </section>
+  <section class="card done" id="s7">
+    <h2>Finish</h2><p class="q" id="filled"></p>
+    <div class="row"><button class="btn" id="finish">I'm done!</button><span class="fb" id="ffb"></span></div>
+    <p class="hint" id="net"></p>
+  </section>
+</div>
+<script>
+(function(){
+  const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+  const num=v=>{ const m=String(v).replace(/[^0-9]/g,''); return m===''?NaN:parseInt(m,10); };
+  const ITEMS=[]; const SEC={"1": "Equations", "2": "Parts", "3": "Areas", "4": "Shapes & polygons"}; let DAY=1;
+  const add=(id,sec,ans,label,pick)=>ITEMS.push({id,sec,ans,label,pick,day:DAY});
+  const val=it=>it.pick ? ($('#'+it.id).dataset.v||'') : $('#'+it.id).value.trim();
+  const ok=(it,v)=> it.pick ? v===it.ans : num(v)===it.ans;
+  const tx=s=>String(s).replace(/<[^>]+>/g,'').trim();
+  function rows(host,sec,pref,items,start){ start=start||0;
+    $(host).innerHTML=items.map((it,k)=>'<div class="it"><span class="n">'+(start+k+1)+'.</span><div class="b"><div class="'+(it.cls||'q')+'">'+it.q+'</div><div class="row">'+it.f.map((f,j)=>'<span>'+f[0]+'</span><input class="num" id="'+pref+k+'_'+j+'" inputmode="numeric" aria-label="'+(tx(f[0])||'Answer')+'">'+(f[2]?'<span>'+f[2]+'</span>':'')).join('')+'</div></div></div>').join('');
+    items.forEach((it,k)=>it.f.forEach((f,j)=>add(pref+k+'_'+j,sec,f[1],'Day '+DAY+': '+(it.lab||('#'+(k+1)))+(it.f.length>1?' ('+(tx(f[0])||j+1)+')':''))));
+  }
+  function picks(host,sec,pref,items,opts,start){ start=start||0;
+    $(host).innerHTML=items.map((p,k)=>'<div class="it"><span class="n">'+(start+k+1)+'.</span><div class="b"><div class="q">'+p[0]+'</div><div class="row pk" id="'+pref+k+'">'+(p[3]||opts).map(o=>'<button class="btn ghost" data-v="'+o+'" aria-pressed="false">'+o+'</button>').join('')+'</div></div></div>').join('');
+    items.forEach((p,k)=>add(pref+k,sec,p[1],'Day '+DAY+': '+p[2],1));
+  }
+  const X=(s,a)=>({q:s+' =',cls:'ex',f:[['',a]],lab:s});
+  const Q=(q,f,lab)=>({q,f,lab});
+
+  /* ---- pictures ---- */
+  function lines(kind,rot){ const c=[80,55], r=(p,a)=>{ const t=a*Math.PI/180; return [c[0]+(p[0]-c[0])*Math.cos(t)-(p[1]-c[1])*Math.sin(t), c[1]+(p[0]-c[0])*Math.sin(t)+(p[1]-c[1])*Math.cos(t)]; };
+    const seg=(a,b,col)=>{ const A=r(a,rot), B=r(b,rot); return '<line x1="'+A[0].toFixed(1)+'" y1="'+A[1].toFixed(1)+'" x2="'+B[0].toFixed(1)+'" y2="'+B[1].toFixed(1)+'" stroke="'+col+'" stroke-width="4" stroke-linecap="round"/>'; };
+    let g='';
+    if(kind==='par') g=seg([15,35],[145,35],'var(--warm)')+seg([15,75],[145,75],'var(--oly)');
+    if(kind==='perp'){ g=seg([15,55],[145,55],'var(--warm)')+seg([80,5],[80,105],'var(--oly)'); const m=[[80,45],[90,45],[90,55]].map(p=>r(p,rot)); g+='<polyline points="'+m.map(p=>p.map(x=>x.toFixed(1)).join(',')).join(' ')+'" fill="none" stroke="var(--ink)" stroke-width="2"/>'; }
+    if(kind==='int') g=seg([15,55],[145,55],'var(--warm)')+seg([45,100],[115,10],'var(--oly)');
+    return '<svg viewBox="0 0 160 110" width="150" role="img" aria-label="two lines" style="display:block">'+g+'</svg>'; }
+  function angle(deg,rot){ rot=rot||0; const v=[30,95], R=110, a0=-rot*Math.PI/180, a1=-(rot+deg)*Math.PI/180, p=a=>[v[0]+R*Math.cos(a),v[1]+R*Math.sin(a)];
+    const A=p(a0), B=p(a1), q=(a,rr)=>[v[0]+rr*Math.cos(a),v[1]+rr*Math.sin(a)];
+    let mk; if(deg===90){ const u=q(a0,14), w=q(a1,14), z=[u[0]+w[0]-v[0],u[1]+w[1]-v[1]]; mk='<polyline points="'+[u,z,w].map(t=>t.map(x=>x.toFixed(1)).join(',')).join(' ')+'" fill="none" stroke="var(--ink)" stroke-width="2"/>'; }
+    else { const s=q(a0,22), e=q(a1,22); mk='<path d="M'+s[0].toFixed(1)+' '+s[1].toFixed(1)+' A22 22 0 0 0 '+e[0].toFixed(1)+' '+e[1].toFixed(1)+'" fill="none" stroke="var(--gold)" stroke-width="3"/>'; }
+    const xs=[v[0],A[0],B[0]], ys=[v[1],A[1],B[1]], x0=Math.min(...xs)-8, y0=Math.min(...ys)-8, w=Math.max(...xs)-x0+8, h=Math.max(...ys)-y0+8;
+    return '<svg viewBox="'+x0.toFixed(0)+' '+y0.toFixed(0)+' '+w.toFixed(0)+' '+h.toFixed(0)+'" width="'+Math.min(170,w).toFixed(0)+'" role="img" aria-label="an angle" style="display:block;max-width:100%;height:auto"><line x1="'+v[0]+'" y1="'+v[1]+'" x2="'+A[0].toFixed(1)+'" y2="'+A[1].toFixed(1)+'" stroke="var(--ink)" stroke-width="3.5" stroke-linecap="round"/><line x1="'+v[0]+'" y1="'+v[1]+'" x2="'+B[0].toFixed(1)+'" y2="'+B[1].toFixed(1)+'" stroke="var(--ink)" stroke-width="3.5" stroke-linecap="round"/>'+mk+'</svg>'; }
+  function clock(h,m){ const cx=70,cy=70; let g='<circle cx="70" cy="70" r="62" fill="var(--card)" stroke="var(--ink)" stroke-width="3"/>';
+    for(let i=0;i<60;i++){ const a=(i*6-90)*Math.PI/180, r1=i%5?56:51; g+='<line x1="'+(cx+r1*Math.cos(a))+'" y1="'+(cy+r1*Math.sin(a))+'" x2="'+(cx+60*Math.cos(a))+'" y2="'+(cy+60*Math.sin(a))+'" stroke="var(--muted)" stroke-width="'+(i%5?1:2)+'"/>'; }
+    for(let i=1;i<=12;i++){ const a=(i*30-90)*Math.PI/180; g+='<text x="'+(cx+42*Math.cos(a))+'" y="'+(cy+42*Math.sin(a)+5)+'" text-anchor="middle" font-size="13" fill="var(--ink)">'+i+'</text>'; }
+    const ma=(m*6-90)*Math.PI/180, ha=((h%12+m/60)*30-90)*Math.PI/180;
+    g+='<line x1="70" y1="70" x2="'+(cx+28*Math.cos(ha))+'" y2="'+(cy+28*Math.sin(ha))+'" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/><line x1="70" y1="70" x2="'+(cx+48*Math.cos(ma))+'" y2="'+(cy+48*Math.sin(ma))+'" stroke="var(--warm)" stroke-width="3" stroke-linecap="round"/><circle cx="70" cy="70" r="4" fill="var(--ink)"/>';
+    return '<svg viewBox="0 0 140 140" width="130" role="img" aria-label="analog clock" style="display:block">'+g+'</svg>'; }
+  const LET={H:[[10,5,10,85],[50,5,50,85],[10,45,50,45]],T:[[5,5,55,5],[30,5,30,85]],N:[[10,5,10,85],[50,5,50,85],[10,5,50,85]],V:[[5,5,30,85],[55,5,30,85]],E:[[10,5,10,85],[10,5,50,5],[10,45,42,45],[10,85,50,85]],Z:[[8,5,52,5],[52,5,8,85],[8,85,52,85]],L:[[12,5,12,85],[12,85,50,85]],F:[[10,5,10,85],[10,5,50,5],[10,45,42,45]],M:[[8,85,8,5],[8,5,30,50],[30,50,52,5],[52,5,52,85]],X:[[5,5,55,85],[55,5,5,85]]};
+  const letter=k=>'<svg viewBox="-2 0 64 90" width="58" role="img" aria-label="letter '+k+'" style="display:block">'+LET[k].map(s=>'<line x1="'+s[0]+'" y1="'+s[1]+'" x2="'+s[2]+'" y2="'+s[3]+'" stroke="var(--ink)" stroke-width="7" stroke-linecap="round"/>').join('')+'</svg>';
+  /* any polygon; right angles get a small square mark */
+  function pg(P){ let m=''; const n=P.length;
+    P.forEach((v,i)=>{ const a=P[(i+n-1)%n], c=P[(i+1)%n], u=[a[0]-v[0],a[1]-v[1]], w=[c[0]-v[0],c[1]-v[1]], lu=Math.hypot(u[0],u[1]), lw=Math.hypot(w[0],w[1]);
+      if(Math.abs(u[0]*w[0]+u[1]*w[1])/(lu*lw)<0.03){ const d=9, p1=[v[0]+d*u[0]/lu,v[1]+d*u[1]/lu], p3=[v[0]+d*w[0]/lw,v[1]+d*w[1]/lw], p2=[p1[0]+d*w[0]/lw,p1[1]+d*w[1]/lw];
+        m+='<polyline points="'+[p1,p2,p3].map(q=>q.map(x=>x.toFixed(1)).join(',')).join(' ')+'" fill="none" stroke="var(--ink)" stroke-width="1.5"/>'; } });
+    const xs=P.map(p=>p[0]), ys=P.map(p=>p[1]), W=Math.max(...xs)+8, H=Math.max(...ys)+8;
+    return '<svg viewBox="0 0 '+W+' '+H+'" width="'+Math.min(140,W)+'" role="img" aria-label="a shape" style="display:block;max-width:100%;height:auto"><polygon points="'+P.map(p=>p.map(x=>x.toFixed(1)).join(',')).join(' ')+'" fill="var(--acc-soft)" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>'+m+'</svg>'; }
+  const SHP={rtri:[[15,90],[15,10],[125,90]],otri:[[8,80],[130,80],[50,48]],trap:[[10,15],[90,15],[120,80],[10,80]],para:[[5,15],[90,15],[125,80],[40,80]],rect:[[5,15],[125,15],[125,75],[5,75]],sq:[[10,10],[80,10],[80,80],[10,80]],hex:[...Array(6)].map((_,i)=>[60+50*Math.cos(i*Math.PI/3),52+50*Math.sin(i*Math.PI/3)])};
+  const LN=['parallel','perpendicular','intersecting (not perpendicular)'], AN=['acute','right','obtuse'], LTO=['parallel only','perpendicular only','both','neither'];
+  const ANG=['right =','acute =','obtuse ='];
+  const B=(q,f,lab)=>({q,f,lab,cls:'ex'});
+  /* ---- HW6 pictures ---- */
+  const fr=(a,b)=>'<span class="frac">'+a+'<i>'+b+'</i></span>';
+  const QQ={para:[[5,80],[85,80],[120,20],[40,20]],rtrap:[[10,10],[80,10],[125,80],[10,80]],rhomb:[[50,5],[90,55],[50,105],[10,55]],trect:[[30,5],[110,45],[85,95],[5,55]],tsq:[[50,5],[95,50],[50,95],[5,50]],kite:[[60,5],[95,30],[60,105],[25,30]]};
+  function strip(ws,shade){ let x=4,s=''; ws.forEach((w,i)=>{ s+='<rect x="'+x+'" y="4" width="'+w+'" height="44" fill="'+(shade.includes(i)?'var(--gold)':'var(--card)')+'" stroke="var(--ink)" stroke-width="2.5"/>'; x+=w; });
+    return '<svg viewBox="0 0 '+(x+4)+' 52" width="'+(x+4)+'" role="img" aria-label="strip cut into '+ws.length+' equal parts" style="display:block;max-width:100%;height:auto">'+s+'</svg>'; }
+  function sq4(kind,shade){ let s='<rect x="4" y="4" width="120" height="120" fill="var(--card)" stroke="var(--ink)" stroke-width="2.5"/>';
+    const P = kind==='grid'?[[4,4,64,4,64,64,4,64],[64,4,124,4,124,64,64,64],[4,64,64,64,64,124,4,124],[64,64,124,64,124,124,64,124]]
+      : kind==='diag'?[[4,4,124,4,64,64],[124,4,124,124,64,64],[124,124,4,124,64,64],[4,124,4,4,64,64]]
+      : [[4,4,34,4,34,124,4,124],[34,4,64,4,64,124,34,124],[64,4,94,4,94,124,64,124],[94,4,124,4,124,124,94,124]];
+    P.forEach((p,i)=>{ const pts=[]; for(let k=0;k<p.length;k+=2) pts.push(p[k]+','+p[k+1]); s+='<polygon points="'+pts.join(' ')+'" fill="'+(shade.includes(i)?'var(--gold)':'var(--card)')+'" stroke="var(--ink)" stroke-width="2.5"/>'; });
+    return '<svg viewBox="0 0 128 128" width="110" role="img" aria-label="square cut into 4 equal parts" style="display:block">'+s+'</svg>'; }
+  /* big rectangle cut into 4: areas tl, tr, bl given; widths w1:w2, heights h1:h2 only for drawing */
+  function oly(tl,tr,bl,w1,w2,h1,h2){ const W=240,H=200, x=10+W*w1/(w1+w2), y=10+H*h1/(h1+h2), t=(cx,cy,s,c,f)=>'<text x="'+cx.toFixed(0)+'" y="'+cy.toFixed(0)+'" text-anchor="middle" dominant-baseline="middle" font-family="Grandstander" font-size="'+f+'" fill="'+c+'">'+s+'</text>';
+    return '<svg viewBox="0 0 260 220" width="240" role="img" aria-label="Big rectangle cut into 4 rectangles: top left '+tl+', top right '+tr+', bottom left '+bl+', bottom right unknown" style="display:block;max-width:100%;height:auto"><rect x="10" y="10" width="'+W+'" height="'+H+'" fill="var(--oly-soft)" stroke="var(--ink)" stroke-width="3"/><line x1="'+x.toFixed(1)+'" y1="10" x2="'+x.toFixed(1)+'" y2="'+(10+H)+'" stroke="var(--ink)" stroke-width="3"/><line x1="10" y1="'+y.toFixed(1)+'" x2="'+(10+W)+'" y2="'+y.toFixed(1)+'" stroke="var(--ink)" stroke-width="3"/>'
+      +t((10+x)/2,(10+y)/2,tl,'var(--ink)',22)+t((x+10+W)/2,(10+y)/2,tr,'var(--ink)',22)+t((10+x)/2,(y+10+H)/2,bl,'var(--ink)',22)+t((x+10+W)/2,(y+10+H)/2,'?','var(--oly)',28)+'</svg>'; }
+  const OQ='A big rectangle is cut into <b>4 smaller rectangles</b>. The areas of three of them are shown. What is the area of the fourth rectangle?';
+  const RA=['0','2','4'], YN=['yes','no'], PAR=['0','1','2'], QN=['square','rectangle','rhombus','parallelogram','trapezoid','just a quadrilateral'], TF=['true','false'];
+  const F3=['1/3','2/3','3/3'], F4=['1/4','2/4','3/4','4/4'], F6=['1/6','2/6','3/6','4/6','5/6','6/6'];
+  /* shape: 3 questions + best name */
+  function shape(n,key,ra,eq,par,name,tf,tfa){ const pic=pg(QQ[key]);
+    picks('#d'+n+'ar',1,'k'+n+'a',[[pic+'How many <b>right angles</b>? (Look for the corner marks.)',ra,'right angles',RA],['Same shape. Are <b>all 4 sides equal</b>?',eq,'equal sides',YN],['Same shape. How many <b>pairs of parallel sides</b>?',par,'parallel pairs',PAR],['Same shape. What is its <b>best name</b>?',name,'best name',QN]],null,0);
+    picks('#d'+n+'ap',1,'k'+n+'t',[[tf,tfa,'true/false: '+tf.replace(/<[^>]+>/g,''),TF]],null,4); }
+  /* fractions: shaded / not shaded + one part first */
+  function fracs(n,pic,opts,sh,ns,r1,r2){ picks('#d'+n+'br',2,'k'+n+'b',[[pic+'What fraction is <b>shaded</b>?',sh,'shaded',opts],['Same picture. What fraction is <b>NOT shaded</b>?',ns,'not shaded',opts]],null,0);
+    rows('#d'+n+'bp',2,'k'+n+'bq',[r1,r2],2); }
+  /* ---- HW7 ---- */
+  const S7={rhomb:[[10,40],[65,10],[120,40],[65,70]],para:[[5,20],[95,20],[125,70],[35,70]],trap:[[35,15],[95,15],[125,80],[5,80]],rect:[[15,50],[85,10],[110,53.75],[40,93.75]],kite:[[65,5],[95,28],[65,110],[35,28]],tsq:[[60,5],[110,45],[70,95],[20,55]]};
+  Object.assign(QQ,{rhomb7:S7.rhomb,para7:S7.para,trap7:S7.trap,rect7:S7.rect,kite7:S7.kite,tsq7:S7.tsq});
+  const PN=['triangle','quadrilateral','pentagon','hexagon','octagon'], CUT=['2 triangles','2 rectangles','a triangle and a trapezoid','a triangle and a pentagon'];
+  const pgn=(P,cut)=>{ const W=Math.max(...P.map(p=>p[0]))+8, H=Math.max(...P.map(p=>p[1]))+8; return '<svg viewBox="-4 -4 '+(W+4)+' '+(H+4)+'" width="'+(W+4)+'" role="img" aria-label="a polygon" style="display:block;max-width:100%;height:auto"><polygon points="'+P.map(p=>p.map(x=>x.toFixed(1)).join(',')).join(' ')+'" fill="var(--acc-soft)" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>'+(cut?'<line x1="'+cut[0]+'" y1="'+cut[1]+'" x2="'+cut[2]+'" y2="'+cut[3]+'" stroke="var(--warm)" stroke-width="3" stroke-dasharray="7 5"/>':'')+'</svg>'; };
+  const R8=[...Array(8)].map((_,i)=>[52+48*Math.cos((i+.5)*Math.PI/4),52+48*Math.sin((i+.5)*Math.PI/4)]);
+  /* L-shape: left column a wide, step down at c, whole W × H; dashed cut at y=c */
+  const Lsh=(a,c,W,H,cut)=>{ const u=22,x=34,y=22,t=(X,Y,v)=>'<text x="'+X+'" y="'+Y+'" text-anchor="middle" dominant-baseline="middle" font-family="Grandstander" font-size="16" fill="var(--ink)">'+v+'</text>';
+    return '<svg viewBox="0 0 '+(x+W*u+30)+' '+(y+H*u+26)+'" width="'+(x+W*u+30)+'" role="img" aria-label="an L-shape" style="display:block;max-width:100%;height:auto"><polygon points="'+[[0,0],[a,0],[a,c],[W,c],[W,H],[0,H]].map(p=>(x+p[0]*u)+','+(y+p[1]*u)).join(' ')+'" fill="var(--acc-soft)" stroke="var(--ink)" stroke-width="2.5"/>'+(cut?'<line x1="'+x+'" y1="'+(y+c*u)+'" x2="'+(x+a*u)+'" y2="'+(y+c*u)+'" stroke="var(--warm)" stroke-width="3" stroke-dasharray="7 5"/>':'')
+      +t(x+a*u/2,y-11,a)+t(x+a*u+12,y+c*u/2,c)+t(x+W*u+14,y+(c+H)*u/2,H-c)+t(x+W*u/2,y+H*u+14,W)+t(x-14,y+H*u/2,H)+'</svg>'; };
+  const R4=(a,b,h,k)=>Q(oly(a*h,b*h,a*k,a,b,h,k)+'The numbers inside are <b>areas</b>. The top row is <b>'+h+'</b> tall. Find the sides, then the area of “?”.',[['left width =',a],['right width =',b],['bottom height =',k],['? area =',b*k]],'4 rectangles '+[a*h,b*h,a*k].join(', '));
+  const R1=(a,b,h,k)=>Q('⭐ '+OQ+oly(a*h,b*h,a*k,a,b,h,k),[['? area =',b*k]],'⭐ 4 rectangles '+[a*h,b*h,a*k].join(', '));
+  const LL=(a,c,W,H,cut)=>Q(Lsh(a,c,W,H,cut)+(cut?'Cut along the dashed line into 2 rectangles.':'⭐ Cut this L-shape into 2 rectangles with a line <b>across</b>.')+' Find the area of each one, then add.',[['top area =',a*c],['bottom area =',W*(H-c)],['whole area =',a*c+W*(H-c)]],'L-shape '+W+' × '+H);
+  const PT=(n,d,N,one,all)=>Q('Find '+fr(n,d)+' of <b>'+N+'</b>.',[['one part =',one],['answer =',all]],n+'/'+d+' of '+N);
+  const WH=(q,ans,lab)=>Q(q,[['all =',ans]],lab);
+  const E1=(q,x)=>Q('Solve <b>'+q+'</b>',[['x =',x]],q);
+  const E2=(q,kx,v,x)=>Q('Solve <b>'+q+'</b>',[[kx+' =',v],['x =',x]],q);
+  const SI=(q,v,a,b)=>Q('Simplify <b>'+q+'</b>. &nbsp; Answer: □'+v+' + □',[['how many '+v+'’s =',a],['number =',b]],'simplify '+q);
+  const UN=(st,o1,o2,v1,v2,n)=>Q('Start with <b>'+st+'</b>. Do <b>'+o1+'</b>, then <b>'+o2+'</b>. Then go back to '+st+' in <b>one</b> step.',[['after '+o1+':',v1],['after '+o2+':',v2],['go back with '+(o1[0]==='×'?'÷':'×'),n]],'undo '+st+' '+o1+' '+o2);
+  const nm=(P,a,lab)=>[pgn(P)+'Name this polygon.',a,'name '+lab,PN];
+  const ct=(P,c,q,a)=>[pgn(P,c)+q,a,'cut',CUT];
+  const BOX=[[0,0],[130,0],[130,80],[0,80]], SQR=[[0,0],[100,0],[100,100],[0,100]];
+
+  function day8(n,e1,cp,e2,f,g,sh,p){ DAY=n;
+    rows('#d'+n+'e1',1,'k'+n+'e',e1,0);
+    picks('#d'+n+'e2',1,'k'+n+'c',[['<span class="ex">'+cp[0]+'</span>. What goes in the box: <b>'+cp[1]+' = □</b>?',cp[2],'box '+cp[1]+' in '+cp[0],cp[3]]],null,e1.length);
+    rows('#d'+n+'e3',1,'k'+n+'x',e2,e1.length+1);
+    rows('#d'+n+'f1',2,'k'+n+'f',f,0); rows('#d'+n+'g1',3,'k'+n+'g',g,0);
+    picks('#d'+n+'s1',4,'k'+n+'s',[[pg(QQ[sh[0]])+'How many <b>right angles</b>?',sh[1],'right angles',RA],['Same shape. What is its <b>best name</b>?',sh[2],'best name',QN],['True or false? '+sh[3],sh[4],'true/false: '+tx(sh[3]),TF]],null,0);
+    picks('#d'+n+'p1',4,'k'+n+'p',[p],PN,3); }
+  const BR=(q,lab1,a1,x)=>Q('⭐ Solve <b>'+q+'</b>',[[lab1,a1],['x =',x]],q);
+  const LEFT=(q,f,lab)=>Q(q,f,lab);
+  day8(1,[E1('x − 8 = 17',25),E1('x + 15 = 41',26),E1('6x = 42',7)],['3x + 5 = 29','3x','24',['3','24','34','8']],
+    [E2('3x + 5 = 29','3x',24,8),E2('4x − 7 = 21','4x',28,7),E2('2x + 4x + 3 = 33','6x',30,5),BR('2 × (x + 5) = 24','the bracket x + 5 =',12,7)],
+    [PT(2,5,40,8,16),LEFT('A bag has <b>24 apples</b>. '+fr(1,3)+' of them are red. How many apples are <b>NOT</b> red?',[['one part =',8],['not red =',16]],'not red 1/3 of 24')],
+    [R4(3,4,2,5),R1(2,6,3,4),Q('A rectangle is <b>8 cm</b> long and <b>3 cm</b> wide.',[['area (sq cm) =',24],['perimeter (cm) =',22]],'rectangle 8 × 3')],
+    ['rhomb7','0','rhombus','Every <b>square</b> is a <b>rhombus</b>.','true'],nm([[55,0],[110,40],[110,95],[0,95],[0,40]],'pentagon','house'));
+  day8(2,[E1('x − 12 = 19',31),E1('24 + x = 50',26),E1('x ÷ 4 = 9',36)],['5x + 6 = 41','5x','35',['5','47','35','7']],
+    [E2('5x + 6 = 41','5x',35,7),E2('6x − 4 = 32','6x',36,6),E2('3x + x + 2 = 26','4x',24,6),BR('4 × (x + 2) = 36','the bracket x + 2 =',9,7)],
+    [PT(3,4,28,7,21),LEFT('A pizza has <b>12 slices</b>. Tom eats '+fr(1,4)+' of the pizza. How many slices are <b>left</b>?',[['eaten =',3],['left =',9]],'pizza 12 left after 1/4'),WH('<b>5 green balls</b> are '+fr(1,6)+' of all the balls. How many balls are there in all?',30,'whole 1/6=5')],
+    [R4(5,2,3,4),LL(3,2,7,5,1)],
+    ['para7','0','parallelogram','Every <b>rectangle</b> is a <b>parallelogram</b>.','true'],nm(R8,'octagon','octagon'));
+  day8(3,[E1('x + 27 = 60',33),E1('x − 16 = 28',44),E1('9x = 72',8)],['7x − 5 = 30','7x','35',['7','25','35','5']],
+    [E2('2x + 9 = 25','2x',16,8),E2('7x − 5 = 30','7x',35,5),E2('5x + 2x + 4 = 46','7x',42,6),BR('3 × (x + 6) = 33','the bracket x + 6 =',11,5)],
+    [PT(5,6,36,6,30),LEFT('There are <b>35 balloons</b>. '+fr(2,5)+' of them pop. How many balloons?',[['one part =',7],['popped =',14],['left =',21]],'balloons 35, 2/5 pop')],
+    [R4(2,7,4,3),R1(3,5,2,6)],
+    ['trap7','0','trapezoid','A <b>rhombus</b> always has 4 right angles.','false'],nm([[0,0],[45,0],[45,55],[115,55],[115,95],[0,95]],'hexagon','L-shape'));
+  day8(4,[E1('x − 25 = 18',43),E1('36 + x = 70',34),E1('x ÷ 5 = 8',40)],['8x − 6 = 42','8x','48',['8','36','48','6']],
+    [E2('4x + 7 = 39','4x',32,8),E2('8x − 6 = 42','8x',48,6),E2('4x + 3x + 1 = 29','7x',28,4),BR('5 × (x + 3) = 45','the bracket x + 3 =',9,6)],
+    [PT(2,3,33,11,22),LEFT('A book has <b>40 pages</b>. Ann reads '+fr(1,5)+' of all the pages on Saturday and '+fr(2,5)+' of all the pages on Sunday. How many pages?',[['Saturday =',8],['Sunday =',16],['left =',16]],'book 40'),WH('<b>8 dogs</b> are '+fr(1,4)+' of all the animals at a farm. How many animals in all?',32,'whole 1/4=8')],
+    [R4(6,4,2,3),Q('A rectangle has an area of <b>36 sq cm</b>. One side is <b>4 cm</b>.',[['other side (cm) =',9],['perimeter (cm) =',26]],'area 36, side 4')],
+    ['rect7','4','rectangle','Every <b>square</b> is a <b>rectangle</b>.','true'],nm([[0,80],[130,80],[40,20]],'triangle','triangle'));
+  day8(5,[E1('x + 38 = 75',37),E1('x − 19 = 23',42),E1('7x = 63',9)],['3x − 8 = 19','3x','27',['11','27','3','9']],
+    [E2('6x + 3 = 45','6x',42,7),E2('3x − 8 = 19','3x',27,9),E2('x + 5x + 6 = 42','6x',36,6),BR('2 × (x + 7) + 4 = 30','2 × (x + 7) =',26,6)],
+    [PT(3,8,40,5,15),LEFT('Max has <b>54 stickers</b>. He gives away '+fr(1,6)+' of them. How many stickers are <b>left</b>?',[['given away =',9],['left =',45]],'stickers 54 left after 1/6')],
+    [R4(3,6,5,2),R1(4,3,5,3)],
+    ['kite7','0','just a quadrilateral','Every <b>parallelogram</b> is a <b>rectangle</b>.','false'],nm([[120,0],[0,50],[120,100],[80,50]],'quadrilateral','arrow'));
+  day8(6,[E1('x − 34 = 29',63),E1('45 + x = 81',36),E1('x ÷ 3 = 12',36)],['5x + 8 = 53','5x','45',['5','61','45','9']],
+    [E2('5x + 8 = 53','5x',45,9),E2('9x − 9 = 54','9x',63,7),E2('2x + 3x + 7 = 42','5x',35,7),BR('3 × (x + 4) + 5 = 35','3 × (x + 4) =',30,6)],
+    [PT(4,5,25,5,20),LEFT('A book has <b>45 pages</b>. Kim reads '+fr(1,3)+' of the book on Monday. How many pages did she read? How many are <b>left</b>?',[['Monday =',15],['left =',30]],'book 45 left after 1/3'),WH('<b>4 cats</b> are '+fr(1,7)+' of all the pets. How many pets in all?',28,'whole 1/7=4')],
+    [R4(5,4,2,6),LL(2,4,6,7,0)],
+    ['tsq7','4','square','A <b>rhombus</b> can be a <b>square</b>.','true'],nm([[0,0],[120,0],[120,35],[80,35],[80,95],[40,95],[40,35],[0,35]],'octagon','T-shape'));
+
+  /* state + sending (one row per answer box) */
+  const QS=new URLSearchParams(location.search); const KID=(QS.get('k')||'').replace(/[^a-z0-9]/gi,''); const NAME=(QS.get('n')||'').slice(0,30);
+  const URL_=(window.MATHMIND||{}).SCRIPT_URL||''; const HW='hw8';
+  if(NAME){ $('#hi').hidden=false; $('#hi').textContent='Hi, '+NAME+'! ★'; $('#eb').textContent='MathMind Online · '+NAME+' · Homework 8'; }
+  const SK='mm-hw8-'+(KID||'x');
+  let S={v:{},sent:{},queue:[],tries:{}}; try{ S=Object.assign(S,JSON.parse(localStorage.getItem(SK)||'{}')); }catch(e){}
+  const save=()=>{ try{ localStorage.setItem(SK,JSON.stringify(S)); }catch(e){} };
+  function post(o){ return fetch(URL_,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}); }
+  function flush(){ if(!URL_||!KID||!S.queue.length){ net(); return; } const batch=S.queue.slice();
+    batch.reduce((p,o)=>p.then(()=>post(o).then(()=>{ S.queue.shift(); save(); })),Promise.resolve()).catch(()=>{}).finally(net); }
+  function net(){ $('#net').textContent = !KID ? 'This link has no student code. Ask Madina for your personal link.' : (S.queue.length ? 'Waiting for the internet to send '+S.queue.length+' answer(s)…' : 'All answers are sent ✓'); }
+  function queue(o){ o.kid=KID; o.ts=new Date().toISOString(); S.queue.push(o); save(); flush(); }
+  const timers={};
+  function sendQ(it){ const v=val(it); if(v==='') return; if(S.sent[it.id]===v) return;
+    S.sent[it.id]=v; S.tries[it.id]=(S.tries[it.id]||0)+1; save();
+    queue({type:'hw',day:HW,item:it.id,section:SEC[it.sec],q:it.label+' → верно: '+it.ans,answer:v,correct:ok(it,v),firstTry:S.tries[it.id]===1,tries:S.tries[it.id]}); }
+  const changed=it=>{ clearTimeout(timers[it.id]); timers[it.id]=setTimeout(()=>sendQ(it),1500); };
+  ITEMS.forEach(it=>{ const el=$('#'+it.id);
+    if(it.pick){ const setv=v=>{ el.dataset.v=v; el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v)); }; if(S.v[it.id]) setv(S.v[it.id]);
+      el.querySelectorAll('button').forEach(b=>b.onclick=()=>{ setv(b.dataset.v); S.v[it.id]=b.dataset.v; save(); counts(); changed(it); }); }
+    else { if(S.v[it.id]!==undefined) el.value=S.v[it.id]; el.classList.toggle('filled',el.value.trim()!=='');
+      el.addEventListener('input',()=>{ S.v[it.id]=el.value; el.classList.toggle('filled',el.value.trim()!==''); save(); counts(); changed(it); });
+      el.addEventListener('blur',()=>{ clearTimeout(timers[it.id]); sendQ(it); }); } });
+  function counts(){ [1,2,3,4,5,6].forEach(d=>{ const its=ITEMS.filter(i=>i.day===d); $('#c'+d).textContent=its.filter(i=>val(i)!=='').length+' of '+its.length+' filled'; });
+    const tot=ITEMS.filter(i=>val(i)!=='').length; $('#filled').textContent='You filled '+tot+' of '+ITEMS.length+' answers.'+(tot<ITEMS.length?' Check if you missed any!':' Great work!'); }
+  counts(); flush(); window.addEventListener('online',flush);
+  /* bring back saved answers from the teacher's sheet (other device / cleared browser) */
+  if(URL_&&KID) fetch(URL_+'?kid='+encodeURIComponent(KID)+'&hw='+encodeURIComponent(HW)).then(r=>r.json()).then(d=>{ if(!d||!d.answers) return;
+    ITEMS.forEach(it=>{ const raw=d.answers[it.id]; if(raw===undefined||raw===null||raw===''||val(it)!=='') return; const v=String(raw); const el=$('#'+it.id);
+      if(it.pick){ el.dataset.v=v; el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v)); } else { el.value=v; el.classList.add('filled'); }
+      S.v[it.id]=v; S.sent[it.id]=v; S.tries[it.id]=S.tries[it.id]||1; });
+    save(); counts(); }).catch(()=>{});
+  $('#finish').onclick=()=>{ ITEMS.forEach(sendQ); const done=ITEMS.filter(i=>val(i)!==''); const right=done.filter(i=>ok(i,val(i))).length;
+    queue({type:'hwdone',day:HW,item:'FINISH',section:'',q:'Homework 8',answer:done.length+' of '+ITEMS.length+' answered',score:right,total:ITEMS.length});
+    $('#ffb').textContent='Thank you! Your homework is sent to Madina ★'; };
+})();
+</script>
+</body>
+</html>
