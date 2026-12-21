@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>MathMind: Homework 17</title>
+<script src="../config.js"></script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@600;800&family=Lexend:wght@400;500;700&display=swap">
+<style>
+:root{
+  --paper:#F4F7FC; --grid:#DCE5F3; --card:#FFFFFF; --ink:#1D2B4F; --muted:#5A6788; --line:#C9D4E8;
+  --acc:#1B998B; --acc-soft:#D5F0EC; --warm:#E4572E; --warm-soft:#FBE3DB; --gold:#F2B134; --gold-soft:#FDF0D2;
+  --p1:#D5F0EC; --p2:#FDF0D2; --p3:#E9E3FA;
+  --ok:#1E8A4C; --ok-soft:#DDF3E5; --bad:#C2372B; --bad-soft:#FBE1DE;
+  --shadow:0 1px 0 var(--line), 0 6px 18px rgba(29,43,79,.07);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#141C30; --grid:#1D2742; --card:#1B2440; --ink:#E9EEF9; --muted:#A3AECB; --line:#2E3A5E;
+    --acc:#3CC7B6; --acc-soft:#173A39; --warm:#FF7A55; --warm-soft:#3E2622; --gold:#F5C25A; --gold-soft:#3A3020;
+    --p1:#173A39; --p2:#3A3020; --p3:#2C2548;
+    --ok:#4CCB7F; --ok-soft:#173826; --bad:#FF7B6E; --bad-soft:#402221;
+    --shadow:0 1px 0 var(--line), 0 6px 18px rgba(0,0,0,.25);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#141C30; --grid:#1D2742; --card:#1B2440; --ink:#E9EEF9; --muted:#A3AECB; --line:#2E3A5E;
+  --acc:#3CC7B6; --acc-soft:#173A39; --warm:#FF7A55; --warm-soft:#3E2622; --gold:#F5C25A; --gold-soft:#3A3020;
+  --p1:#173A39; --p2:#3A3020; --p3:#2C2548;
+  --ok:#4CCB7F; --ok-soft:#173826; --bad:#FF7B6E; --bad-soft:#402221;
+  --shadow:0 1px 0 var(--line), 0 6px 18px rgba(0,0,0,.25);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;color:var(--ink);font-family:"Lexend",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:17px;line-height:1.55;padding-inline:16px;padding-block:20px 56px}
+.wrap{max-width:880px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1,h2{font-family:"Grandstander","Lexend",system-ui,sans-serif;text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,5vw,40px);font-weight:800} h2{font-size:24px;font-weight:800}
+p{margin:0}
+.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.lead{font-size:18px;max-width:64ch}
+.jump{display:flex;flex-wrap:wrap;gap:8px}
+.jump a{font-size:14px;padding:5px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none}
+.jump a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+section.card{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:22px;display:flex;flex-direction:column;gap:14px;scroll-margin-top:12px}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.cnt{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.method{background:var(--paper);border-radius:12px;padding:12px 14px;font-size:15px;border-left:4px solid var(--acc)}
+.list{display:flex;flex-direction:column}
+.it{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.it:last-child{border-bottom:none}
+.n{font-family:"Grandstander",sans-serif;font-weight:800;color:var(--muted)}
+.b{display:flex;flex-direction:column;gap:8px}
+.q{font-size:18px;max-width:64ch}
+.ex{font-family:"Grandstander",sans-serif;font-size:24px;font-variant-numeric:tabular-nums}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input.num{font:inherit;font-size:20px;font-weight:700;width:96px;padding:5px 8px;border-radius:10px;border:2px solid var(--line);background:var(--paper);color:var(--ink);text-align:center;font-variant-numeric:tabular-nums}
+input.num:focus{outline:3px solid var(--gold);outline-offset:1px;border-color:var(--ink)}
+input.num.filled{border-color:var(--acc)}
+body.teacher input.num.right{border-color:var(--ok);background:var(--ok-soft)}
+body.teacher input.num.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.btn{font:inherit;font-weight:700;font-size:15px;padding:8px 16px;border-radius:10px;border:2px solid var(--ink);background:var(--ink);color:var(--paper);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)} .btn.small{padding:5px 11px;font-size:14px}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.pair{font-size:14px;color:var(--acc);font-weight:500}
+.am{display:flex;flex-direction:column;gap:8px;padding:14px 0;border-bottom:1px solid var(--line)}
+.am:last-child{border-bottom:none}
+.am svg{max-width:100%;height:auto;display:block}
+.amgrid{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center}
+.amgrid span.l{font-size:14px;color:var(--muted)}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{border:1.5px solid var(--line);padding:6px 8px;text-align:center}
+th{font-family:"Grandstander",sans-serif;font-size:18px;background:var(--paper)}
+td input.num{width:84px;font-size:17px;padding:4px 6px}
+.done{border:2px solid var(--acc)}
+textarea{font:inherit;font-size:13px;width:100%;min-height:120px;border-radius:10px;border:2px solid var(--line);background:var(--paper);color:var(--ink);padding:10px}
+.fb{font-size:14px;min-height:1.3em;color:var(--ok)}
+.teacherbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;color:var(--muted)}
+.tpanel{display:none;flex-direction:column;gap:10px}
+body.teacher .tpanel{display:flex}
+.score{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.score div{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px}
+.score b{display:block;font-family:"Grandstander",sans-serif;font-size:22px;font-variant-numeric:tabular-nums}
+.mist{margin:0;padding-left:20px;font-size:14px}
+@media (max-width:480px){ section.card{padding:16px} .q{font-size:17px} }
+.pk button[aria-pressed="true"]{background:var(--gold-soft);border-color:var(--ink)}
+.sub{margin:0;font-size:18px;font-family:"Grandstander",sans-serif}
+.rbw{overflow-x:auto;padding-bottom:4px}
+.rb{display:inline-flex;flex-direction:column}
+.rb svg{display:block}
+.rbrow{display:flex}
+.rbrow > *{width:52px;margin:0 3px;flex:none}
+.rbrow input.num{width:52px;font-size:17px;padding:4px 2px}
+.rbrow .giv{display:inline-flex;align-items:center;justify-content:center;height:40px;border-radius:10px;border:2px solid var(--ink);font-weight:700;font-size:18px;background:var(--gold-soft)}
+.tree svg{max-width:100%;height:auto;display:block}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header style="display:flex;flex-direction:column;gap:10px">
+    <span class="eyebrow" id="eb">MathMind Online · Homework 17</span>
+    <h1>Everything We Learned: Big Review (3 days)</h1>
+    <p class="lead">Do <b>one day at a time</b>, about 30 minutes a day. Type your answers. You will not see right or wrong here. Every answer is <b>sent to Madina automatically</b>. Use paper for thinking and drawing. You can stop and come back later.</p><p class="lead" id="hi" hidden></p>
+    <nav class="jump" aria-label="Days"><a href="#d1">Day 1 · Tue Dec 22</a><a href="#d2">Day 2 · Wed Dec 23</a><a href="#d3">Day 3 · Thu Dec 24</a><a href="#fin">Finish</a></nav>
+  </header>
+
+  <section class="card">
+    <h2>Remember</h2>
+    <div class="method"><b>Plus or minus?</b> 12 × 7 <b>+</b> 8 × 7 = (12 <b>+</b> 8) × 7 = 20 × 7 = 140. &nbsp; 12 × 7 <b>−</b> 2 × 7 = (12 <b>−</b> 2) × 7 = 10 × 7 = 70. Look at the sign!</div>
+    <div class="method"><b>Equations:</b> solve on paper, step by step. Here you write only what <b>1x</b> is. Then put your x back and check.</div>
+    <div class="method"><b>Times as much:</b> first ask, who has <b>more</b>? Then choose × or ÷.</div>
+    <div class="method"><b>Comparing fractions:</b> same bottoms → compare the tops. Same tops → bigger pieces win. Different → make the bottoms the same, then compare.</div>
+  </section>
+
+  <section class="card" id="d1">
+    <div class="head"><h2>Day 1 · Tuesday, Dec 22</h2><span class="cnt" id="c1"></span></div>
+    <h3 class="sub">A. Numbers</h3><div class="list" id="n1"></div>
+    <h3 class="sub">B. Word Problems</h3><div class="list" id="w1"></div>
+    <h3 class="sub">C. Factors, Multiples, Divisibility</h3><div class="list" id="a1"></div>
+    <h3 class="sub">D. Equations</h3><div class="list" id="e1"></div>
+    <h3 class="sub">E. Fractions</h3><div class="list" id="f1"></div>
+    <h3 class="sub">F. Angles, Shapes, Time, Money, Length</h3><div class="list" id="m1"></div>
+  </section>
+
+  <section class="card" id="d2">
+    <div class="head"><h2>Day 2 · Wednesday, Dec 23</h2><span class="cnt" id="c2"></span></div>
+    <h3 class="sub">A. Numbers</h3><div class="list" id="n2"></div>
+    <h3 class="sub">B. Word Problems</h3><div class="list" id="w2"></div>
+    <h3 class="sub">C. Factors, Multiples, Divisibility</h3><div class="list" id="a2"></div>
+    <h3 class="sub">D. Equations</h3><div class="list" id="e2"></div>
+    <h3 class="sub">E. Fractions</h3><div class="list" id="f2"></div>
+    <h3 class="sub">F. Angles, Shapes, Time, Money, Length</h3><div class="list" id="m2"></div>
+  </section>
+
+  <section class="card" id="d3">
+    <div class="head"><h2>Day 3 · Thursday, Dec 24</h2><span class="cnt" id="c3"></span></div>
+    <h3 class="sub">A. Numbers</h3><div class="list" id="n3"></div>
+    <h3 class="sub">B. Word Problems</h3><div class="list" id="w3"></div>
+    <h3 class="sub">C. Factors, Multiples, Divisibility</h3><div class="list" id="a3"></div>
+    <h3 class="sub">D. Equations</h3><div class="list" id="e3"></div>
+    <h3 class="sub">E. Fractions</h3><div class="list" id="f3"></div>
+    <h3 class="sub">F. Angles, Shapes, Time, Money, Length</h3><div class="list" id="m3"></div>
+  </section>
+
+  <section class="card done" id="fin">
+    <h2>Finish</h2><p class="q" id="filled"></p>
+    <div class="row"><button class="btn" id="finish">I'm done!</button><span class="fb" id="ffb"></span></div>
+    <p class="hint" id="net"></p>
+  </section>
+</div>
+
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  const num=v=>{ const m=String(v).replace(/[^0-9]/g,''); return m===''?NaN:parseInt(m,10); };
+  const ITEMS=[];
+  const add=(id,day,sec,ans,label,pick)=>ITEMS.push({id,day,sec,ans,label:'Day '+day+': '+label,pick});
+  const val=it=>it.pick ? ($('#'+it.id).dataset.v||'') : $('#'+it.id).value.trim();
+  const ok=(it,v)=>it.pick ? v===it.ans : num(v)===it.ans;
+  const fr=(a,b)=>'<sup>'+a+'</sup>⁄<sub>'+b+'</sub>';
+  const N={};
+  const nx=host=>(N[host]=(N[host]||0)+1);
+  function rows(host,day,sec,pref,items){
+    items.forEach((it,k)=>{ const n=nx(host), id=pref+k;
+      $(host).insertAdjacentHTML('beforeend','<div class="it"><span class="n">'+n+'.</span><div class="b"><div class="'+(it.cls||'q')+'">'+it.q+'</div><div class="row">'+it.f.map((f,j)=>'<span>'+f[0]+'</span><input class="num" id="'+id+'_'+j+'" inputmode="numeric" aria-label="'+(f[0]||'Answer')+'">'+(f[2]?'<span>'+f[2]+'</span>':'')).join('')+'</div></div></div>');
+      it.f.forEach((f,j)=>add(id+'_'+j,day,sec,f[1],it.lab+(it.f.length>1?' ('+(f[0]||j+1)+')':''))); });
+  }
+  function picks(host,day,sec,pref,items){
+    items.forEach((p,k)=>{ const n=nx(host), id=pref+k;
+      $(host).insertAdjacentHTML('beforeend','<div class="it"><span class="n">'+n+'.</span><div class="b"><div class="q">'+p[0]+'</div><div class="row pk" id="'+id+'">'+p[3].map(o=>'<button class="btn ghost" data-v="'+o+'" aria-pressed="false">'+o+'</button>').join('')+'</div></div></div>');
+      add(id,day,sec,p[1],p[2],1); });
+  }
+  function tape(n,k){ const W=300, w=W/n; let g='';
+    for(let i=0;i<n;i++) g+='<rect x="'+(10+i*w)+'" y="8" width="'+w+'" height="34" fill="'+(i<k?'var(--gold-soft)':'var(--card)')+'" stroke="var(--ink)" stroke-width="2"/>';
+    return '<svg viewBox="0 0 320 50" width="320" role="img" aria-label="bar in '+n+' equal parts, '+k+' shaded" style="display:block;max-width:100%;height:auto">'+g+'</svg>'; }
+  const TB=[['top'],['/ bottom']];
+  const SH=(n,k,what,lab)=>({q:tape(n,k)+'What fraction of the bar is <b>'+what+'</b>?',f:[['top',what==='yellow'?k:n-k],['/ bottom',n]],lab});
+  const PART=(q,one,ans,unit,lab)=>({q,f:[['one part =',one],['answer =',ans,unit||'']],lab});
+  const EQ=(a,b,c,d,ans,lab)=>({q:fr(a,b)+' = '+fr(c,d),cls:'ex',f:[['□ =',ans]],lab});
+  const MON=(q,d,c,lab)=>({q,f:[['$',d],['.',c]],lab});
+  const X=(q,a,lab)=>({q,cls:'ex',f:[['=',a]],lab:lab||q});
+  const PAIRS=(n,ps)=>({q:'Lollipop for <b>'+n+'</b>: write every factor pair.',f:ps.map(p=>[p[0]+' ×',p[1]]),lab:'factor pairs of '+n});
+  const TRAIN=(k,a,b)=>({q:'Multiples of <b>'+k+'</b>: '+k+', '+(2*k)+', □, '+(4*k)+', □ …',f:[['3rd =',a],['5th =',b]],lab:'multiples of '+k});
+  const BRK=(q,a,lab)=>({q,cls:'ex',f:[['□ =',a]],lab});
+  const EQN=(q,a,lab)=>({q:'Equation: <span class="ex">'+q+'</span>',f:[['x =',a]],lab:lab||q});
+  const REM=(a,b,qq,r)=>({q:'Divide with a remainder: <span class="ex">'+a+' ÷ '+b+'</span>',f:[['',qq],['R',r]],lab:a+' ÷ '+b});
+  const FT=(ft,inch,ans)=>({q:'<b>'+ft+' ft '+inch+' in</b> = □ inches <span class="hint">(1 foot = 12 inches)</span>',f:[['',ans,'in']],lab:ft+' ft '+inch+' in → in'});
+
+  const EQ2=(q,lab1,a1,a2,lab)=>({q:'Equation: <span class="ex">'+q+'</span>',f:[[lab1,a1],['x =',a2]],lab:lab||q});
+  const EQ3=(q,a,b,c,rhs,lab)=>({q:'Equation: <span class="ex">'+q+'</span> <span class="hint">(open the brackets first)</span>',f:[['open:',a,'x +'],['',b,'= '+rhs],['x =',c]],lab:lab||q});
+  const RECT=(l,w,u,lab)=>({q:'A rectangle is <b>'+l+' '+u+'</b> by <b>'+w+' '+u+'</b>. Find the perimeter and the area.',f:[['perimeter =',2*(l+w),u],['area =',l*w,'sq '+u]],lab:lab||('rectangle '+l+'×'+w)});
+  const TWO=(q,l1,a1,l2,a2,lab)=>({q,f:[[l1,a1],[l2,a2]],lab});
+
+  const SEC={n:'Numbers',w:'Word problems',a:'Factors & multiples',e:'Equations',f:'Fractions',m:'Angles, shapes, measurement'};
+  const FMB=['factor','multiple','both','neither'];
+  const OUT=(q,lab1,a1,a2,lab)=>EQ2(q,lab1,a1,a2,lab);
+  const FM=(a,b,ans)=>['<span class="ex">'+a+'</span> is a ___ of <span class="ex">'+b+'</span>.',ans,a+' is a ___ of '+b,FMB];
+  const COL=(q,k,c,rhs,x)=>({q:'Equation: <span class="ex">'+q+'</span> <span class="hint">(put the x’s together)</span>',f:[['together:',k,'x + '+c+' = '+rhs],['x =',x]],lab:q});
+  const BOTH=(q,sm,k,c,rhs,x)=>({q:'Equation: <span class="ex">'+q+'</span> <span class="hint">(take '+sm+' away from both sides)</span>',f:[['step:',k,'x + '+c+' = '+rhs],['x =',x]],lab:q});
+  const LT=['<','>','equal'];
+  const CP=(a,b,c,d,ans,pic)=>[(pic||'')+'<span class="ex">'+fr(a,b)+' &nbsp;□&nbsp; '+fr(c,d)+'</span> &nbsp;<span class="hint">Choose &lt;, &gt; or equal</span>',ans,a+'/'+b+' □ '+c+'/'+d,LT];
+  const ABC=(word,fs,ans)=>['Which is the <b>'+word+'</b>? &nbsp; '+fs.map((f,k)=>'<b>'+'ABC'[k]+'</b> = <span class="ex">'+fr(f[0],f[1])+'</span>').join(' &nbsp; '),ans,word+': '+fs.map(f=>f[0]+'/'+f[1]).join(', '),['A','B','C']];
+  const GCF=(a,b,g)=>({q:'<b>Greatest</b> common factor of <b>'+a+'</b> and <b>'+b+'</b> <span class="hint">(lollipops)</span>',f:[['',g]],lab:'GCF '+a+', '+b});
+  const LCM=(a,b,l)=>({q:'<b>Least</b> common multiple of <b>'+a+'</b> and <b>'+b+'</b> <span class="hint">(trains)</span>',f:[['',l]],lab:'LCM '+a+', '+b});
+  const DIST=(q,a,b,lab)=>({q:'<span class="ex">'+q+'</span>',f:[['□ =',a],['=',b]],lab});
+  const PER=(p,s,o)=>TWO('A rectangle has a perimeter of <b>'+p+' cm</b>. One side is <b>'+s+' cm</b>. <span class="hint">(Half the perimeter = one long side + one short side.)</span>','other side =',o,'area =',s*o,'P '+p+', side '+s);
+
+  /* ---------- HW17 helpers ---------- */
+  const E1=(q,x)=>({q:'<span class="ex">'+q+'</span>',f:[['1x =',x]],lab:q});
+  const W=(q,l,a,u,lab)=>({q,f:[[l,a,u||'']],lab});
+  const PRIME=(a,o)=>['Which number is <b>prime</b>?',a,'which is prime',o];
+  const DV=(d,a,o)=>['Which number is divisible by <b>'+d+'</b>?',a,'which ÷ '+d,o];
+  const PF=(n,k,a,b)=>({q:'Write <b>'+n+'</b> as a product of <b>primes</b> (smaller first): <span class="ex">'+n+' = '+k+' × □ × □</span>',f:[['first □ =',a],['second □ =',b]],lab:'primes of '+n});
+  const PT=(a,b,n,ans)=>({q:'Find <b>'+fr(a,b)+' of '+n+'</b>.',f:[['=',ans]],lab:a+'/'+b+' of '+n});
+  const TM=(q,h,m,lab)=>({q,f:[['hour',h],[': minutes',m,'p.m.']],lab});
+  const SD=(p,k,o)=>W('A rectangle has a perimeter of <b>'+p+' cm</b>. One side is <b>'+k+' cm</b>. How long is the <b>other side</b>?','=',o,'cm','P '+p+', side '+k);
+
+  /* ---------- DAY 1 ---------- */
+  rows('#n1',1,'n','n1',[X('800 − 463',337),X('36 × 24',864),X('848 ÷ 8',106),REM(79,6,13,1),DIST('17 × 4 + 3 × 4 = □ × 4 = □',20,80,'17×4 + 3×4'),DIST('8 × 35 − 8 × 5 = 8 × □ = □',30,240,'8×35 − 8×5'),X('60 − 4 × (2 + 7)',24)]);
+  rows('#w1',1,'w','w1',[W('A sticker book costs $6. A board game costs <b>5 times as much</b>. How much do they cost <b>together</b>?','$',36,'','sticker book + board game'),
+    W('A big dog weighs 84 pounds. It is <b>7 times as heavy</b> as a cat. How much does the <b>cat</b> weigh?','=',12,'pounds','dog 84, 7 times the cat'),
+    W('There are 58 muffins. One box holds 8 muffins. How many boxes do we <b>need for all</b> the muffins?','=',8,'boxes','58 muffins, 8 in a box'),
+    W('Zoe has $50. She buys 4 T-shirts for $9 each. How much money does she have <b>left</b>?','$',14,'','50 − 4 × 9')]);
+  picks('#a1',1,'a','ap1',[PRIME('41',['27','41','51','33']),DV(3,'471',['124','215','471','382']),FM(9,45,'factor')]);
+  rows('#a1',1,'a','a1',[GCF(20,30,10),LCM(6,9,18),PF(42,2,3,7)]);
+  rows('#e1',1,'e','e1',[E1('8x = 56',7),E1('4x + 3x + 5 = 40',5),E1('3 × (x + 4) + 2x = 37',5),E1('7x + 4 = 3x + 28',6),E1('6 × (x + 1) − 8 = 40',7)]);
+  rows('#f1',1,'f','f1',[PT(5,6,42,35),EQ(2,3,'□',12,8,'2/3 = □/12')]);
+  picks('#f1',1,'f','fp1',[CP(5,12,9,12,'<'),CP(4,7,4,5,'<'),CP(3,4,7,8,'<'),CP(1,2,5,10,'equal'),ABC('smallest',[[3,4],[3,10],[3,7]],'B')]);
+  rows('#m1',1,'m','m1',[W('Two angles make a <b>straight line</b>. One angle is <b>115°</b>. How big is the other angle?','=',65,'degrees','180 − 115'),FT(6,4,76),SD(28,8,6),TM('A dance class starts at <b>4:40 p.m.</b> and lasts <b>50 minutes</b>. When does it end?',5,30,'4:40 + 50 min')]);
+
+  /* ---------- DAY 2 ---------- */
+  rows('#n2',2,'n','n2',[X('5,004 − 1,627',3377),X('47 × 32',1504),X('535 ÷ 5',107),REM(93,7,13,2),DIST('26 × 3 + 14 × 3 = □ × 3 = □',40,120,'26×3 + 14×3'),DIST('6 × 43 − 6 × 3 = 6 × □ = □',40,240,'6×43 − 6×3'),X('45 − 5 × (9 − 4)',20)]);
+  rows('#w2',2,'w','w2',[W('Lily read 96 pages. That is <b>3 times as many</b> as Kate read. How many pages did <b>Kate</b> read?','=',32,'pages','Lily 96, 3 times Kate'),
+    W('Omar has 14 cards. Ben has <b>6 times as many</b>. How many cards does <b>Ben</b> have?','=',84,'cards','Omar 14, Ben 6 times'),
+    W('Tom is 9 years old. His grandmother is <b>8 times as old</b>. How many years <b>older</b> is she than Tom?','=',63,'years','grandmother 8 × 9 − 9'),
+    W('Mia has 100 beads. One bracelet needs 8 beads. How many <b>full bracelets</b> can she make?','=',12,'bracelets','100 beads, 8 each')]);
+  picks('#a2',2,'a','ap2',[PRIME('61',['49','63','61','69']),DV(9,'495',['358','495','629','703']),FM(72,8,'multiple')]);
+  rows('#a2',2,'a','a2',[GCF(24,36,12),LCM(8,12,24),PF(66,2,3,11)]);
+  rows('#e2',2,'e','e2',[E1('6x = 48',8),E1('5x + x + 7 = 55',8),E1('2 × (x + 6) + 3x = 42',6),E1('9x + 2 = 4x + 37',7),E1('4 × (x + 3) − 7 = 33',7)]);
+  rows('#f2',2,'f','f2',[PT(3,8,56,21),EQ(4,5,'□',20,16,'4/5 = □/20')]);
+  picks('#f2',2,'f','fp2',[CP(9,10,3,10,'>'),CP(5,8,5,6,'<'),CP(1,3,4,9,'<'),CP(5,6,7,12,'>'),
+    ['Ana and Leo read the same book. Ana read '+fr(2,3)+' of it. Leo read '+fr(2,6)+' of it. Who read <b>more</b>?','Ana','book 2/3 vs 2/6',['Ana','Leo','the same']]]);
+  picks('#m2',2,'m','mp2',[['An angle of <b>165°</b> is…','obtuse','angle 165°',['acute','right','obtuse','straight']]]);
+  rows('#m2',2,'m','m2',[W('Two angles make a <b>right angle</b>. One angle is <b>35°</b>. How big is the other angle?','=',55,'degrees','90 − 35'),MON('Juice costs <b>$2.45</b>. You pay with a <b>$5</b> bill. How much change do you get?',2,55,'5.00 − 2.45'),W('A room is <b>14 ft</b> long and <b>6 ft</b> wide. What is its <b>area</b>?','=',84,'sq ft','area 14 × 6')]);
+
+  /* ---------- DAY 3 ---------- */
+  rows('#n3',3,'n','n3',[X('2,000 − 745',1255),X('58 × 16',928),X('912 ÷ 3',304),REM(110,9,12,2),DIST('45 × 2 + 5 × 2 = □ × 2 = □',50,100,'45×2 + 5×2'),DIST('11 × 28 − 11 × 8 = 11 × □ = □',20,220,'11×28 − 11×8'),X('8 × (12 − 5) + 4',60)]);
+  rows('#w3',3,'w','w3',[W('Nora bakes 5 trays of cookies, 12 cookies on each tray. She gives away 24 cookies. How many are <b>left</b>?','=',36,'cookies','5 × 12 − 24'),
+    W('A blue ribbon is 75 cm long. It is <b>5 times as long</b> as a red ribbon. How long is the <b>red</b> ribbon?','=',15,'cm','blue 75, 5 times red'),
+    W('62 people go to a party by car. One car takes 5 people. How many cars do they <b>need</b>?','=',13,'cars','62 people, 5 in a car'),
+    W('A family buys 3 adult tickets for $14 each and 2 child tickets for $8 each. How much do they pay <b>in all</b>?','$',58,'','3 × 14 + 2 × 8')]);
+  picks('#a3',3,'a','ap3',[PRIME('71',['77','87','57','71']),DV(6,'438',['526','438','381','716']),FM(7,7,'both')]);
+  rows('#a3',3,'a','a3',[GCF(28,42,14),LCM(10,15,30),PF(70,2,5,7)]);
+  rows('#e3',3,'e','e3',[E1('12x = 60',5),E1('2x + 8x + 9 = 79',7),E1('5 × (x + 1) + x = 53',8),E1('8x + 5 = 2x + 47',7),E1('7 × (x + 2) − 14 = 63',9),E1('⭐ 3 × (x + 4) + x = 2x + 26',7)]);
+  rows('#f3',3,'f','f3',[PT(7,10,60,42),EQ(3,5,'□',15,9,'3/5 = □/15')]);
+  picks('#f3',3,'f','fp3',[CP(6,11,2,11,'>'),CP(7,9,7,12,'>'),CP(5,8,3,4,'<'),CP(4,6,2,3,'equal'),ABC('biggest',[[1,2],[3,8],[5,8]],'C')]);
+  rows('#m3',3,'m','m3',[W('Three angles together make a <b>straight line</b>. Two of them are <b>60°</b> and <b>70°</b>. How big is the third angle?','=',50,'degrees','180 − 60 − 70'),FT(3,8,44),SD(40,13,7),TM('A movie starts at <b>2:35 p.m.</b> and lasts <b>1 hour 40 minutes</b>. When does it end?',4,15,'2:35 + 1 h 40 min')]);
+
+  /* state + sending (one row per answer box) */
+  const QS=new URLSearchParams(location.search); const KID=(QS.get('k')||'').replace(/[^a-z0-9]/gi,''); const NAME=(QS.get('n')||'').slice(0,30);
+  const URL_=(window.MATHMIND||{}).SCRIPT_URL||''; const HW='hw17';
+  if(NAME){ $('#hi').hidden=false; $('#hi').textContent='Hi, '+NAME+'! ★'; $('#eb').textContent='MathMind Online · '+NAME+' · Homework 17'; }
+  const SK='mm-hw17-'+(KID||'x');
+  let S={v:{},sent:{},queue:[],tries:{}}; try{ S=Object.assign(S,JSON.parse(localStorage.getItem(SK)||'{}')); }catch(e){}
+  const save=()=>{ try{ localStorage.setItem(SK,JSON.stringify(S)); }catch(e){} };
+  function post(o){ return fetch(URL_,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}); }
+  function flush(){ if(!URL_||!KID||!S.queue.length){ net(); return; } const batch=S.queue.slice();
+    batch.reduce((p,o)=>p.then(()=>post(o).then(()=>{ S.queue.shift(); save(); })),Promise.resolve()).catch(()=>{}).finally(net); }
+  function net(){ $('#net').textContent = !KID ? 'This link has no student code. Ask Madina for your personal link.' : (S.queue.length ? 'Waiting for the internet to send '+S.queue.length+' answer(s)…' : 'All answers are sent ✓'); }
+  function queue(o){ o.kid=KID; o.ts=new Date().toISOString(); S.queue.push(o); save(); flush(); }
+  const timers={};
+  function sendQ(it){ const v=val(it); if(v==='') return; if(S.sent[it.id]===v) return;
+    S.sent[it.id]=v; S.tries[it.id]=(S.tries[it.id]||0)+1; save();
+    queue({type:'hw',day:HW,item:it.id,section:'Day '+it.day+' '+SEC[it.sec],q:it.label+' → верно: '+it.ans,answer:v,correct:ok(it,v),firstTry:S.tries[it.id]===1,tries:S.tries[it.id]}); }
+  const changed=it=>{ clearTimeout(timers[it.id]); timers[it.id]=setTimeout(()=>sendQ(it),1500); };
+  ITEMS.forEach(it=>{ const el=$('#'+it.id);
+    if(it.pick){ const setv=v=>{ el.dataset.v=v; el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v)); }; if(S.v[it.id]) setv(S.v[it.id]);
+      el.querySelectorAll('button').forEach(b=>b.onclick=()=>{ setv(b.dataset.v); S.v[it.id]=b.dataset.v; save(); counts(); changed(it); }); }
+    else { if(S.v[it.id]!==undefined) el.value=S.v[it.id]; el.classList.toggle('filled',el.value.trim()!=='');
+      el.addEventListener('input',()=>{ S.v[it.id]=el.value; el.classList.toggle('filled',el.value.trim()!==''); save(); counts(); changed(it); });
+      el.addEventListener('blur',()=>{ clearTimeout(timers[it.id]); sendQ(it); }); } });
+  function counts(){ [1,2,3].forEach(d=>{ const its=ITEMS.filter(i=>i.day===d); $('#c'+d).textContent=its.filter(i=>val(i)!=='').length+' of '+its.length+' filled'; });
+    const tot=ITEMS.filter(i=>val(i)!=='').length; $('#filled').textContent='You filled '+tot+' of '+ITEMS.length+' answers.'+(tot<ITEMS.length?' Check if you missed any!':' Great work!'); }
+  counts(); flush(); window.addEventListener('online',flush);
+  if(URL_&&KID) fetch(URL_+'?kid='+encodeURIComponent(KID)+'&hw='+encodeURIComponent(HW)).then(r=>r.json()).then(d=>{ if(!d||!d.answers) return;
+    ITEMS.forEach(it=>{ const raw=d.answers[it.id]; if(raw===undefined||raw===null||raw===''||val(it)!=='') return; const v=String(raw); const el=$('#'+it.id);
+      if(it.pick){ el.dataset.v=v; el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v)); } else { el.value=v; el.classList.add('filled'); }
+      S.v[it.id]=v; S.sent[it.id]=v; S.tries[it.id]=S.tries[it.id]||1; });
+    save(); counts(); }).catch(()=>{});
+  $('#finish').onclick=()=>{ ITEMS.forEach(sendQ); const done=ITEMS.filter(i=>val(i)!==''); const right=done.filter(i=>ok(i,val(i))).length;
+    queue({type:'hwdone',day:HW,item:'FINISH',section:'',q:'Homework 17',answer:done.length+' of '+ITEMS.length+' answered',score:right,total:ITEMS.length});
+    $('#ffb').textContent='Thank you! Your homework is sent to Madina ★'; };
+})();
+</script>
+</body>
+</html>
