@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>MathMind: Homework 19</title>
+<script src="../config.js"></script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@600;800&family=Lexend:wght@400;500;700&display=swap">
+<style>
+:root{
+  --paper:#F4F7FC; --grid:#DCE5F3; --card:#FFFFFF; --ink:#1D2B4F; --muted:#5A6788; --line:#C9D4E8;
+  --acc:#1B998B; --acc-soft:#D5F0EC; --warm:#E4572E; --warm-soft:#FBE3DB; --gold:#F2B134; --gold-soft:#FDF0D2; --oly:#7A5BD6; --oly-soft:#E9E3FA;
+  --p1:#D5F0EC; --p2:#FDF0D2; --p3:#E9E3FA;
+  --ok:#1E8A4C; --ok-soft:#DDF3E5; --bad:#C2372B; --bad-soft:#FBE1DE;
+  --shadow:0 1px 0 var(--line), 0 6px 18px rgba(29,43,79,.07);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#141C30; --grid:#1D2742; --card:#1B2440; --ink:#E9EEF9; --muted:#A3AECB; --line:#2E3A5E;
+    --acc:#3CC7B6; --acc-soft:#173A39; --warm:#FF7A55; --warm-soft:#3E2622; --gold:#F5C25A; --gold-soft:#3A3020; --oly:#A58BF0; --oly-soft:#2C2548;
+    --p1:#173A39; --p2:#3A3020; --p3:#2C2548;
+    --ok:#4CCB7F; --ok-soft:#173826; --bad:#FF7B6E; --bad-soft:#402221;
+    --shadow:0 1px 0 var(--line), 0 6px 18px rgba(0,0,0,.25);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#141C30; --grid:#1D2742; --card:#1B2440; --ink:#E9EEF9; --muted:#A3AECB; --line:#2E3A5E;
+  --acc:#3CC7B6; --acc-soft:#173A39; --warm:#FF7A55; --warm-soft:#3E2622; --gold:#F5C25A; --gold-soft:#3A3020; --oly:#A58BF0; --oly-soft:#2C2548;
+  --p1:#173A39; --p2:#3A3020; --p3:#2C2548;
+  --ok:#4CCB7F; --ok-soft:#173826; --bad:#FF7B6E; --bad-soft:#402221;
+  --shadow:0 1px 0 var(--line), 0 6px 18px rgba(0,0,0,.25);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;color:var(--ink);font-family:"Lexend",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:17px;line-height:1.55;padding-inline:16px;padding-block:20px 56px}
+.wrap{max-width:880px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1,h2{font-family:"Grandstander","Lexend",system-ui,sans-serif;text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,5vw,40px);font-weight:800} h2{font-size:24px;font-weight:800}
+p{margin:0}
+.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.lead{font-size:18px;max-width:64ch}
+.jump{display:flex;flex-wrap:wrap;gap:8px}
+.jump a{font-size:14px;padding:5px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none}
+.jump a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+section.card{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:22px;display:flex;flex-direction:column;gap:14px;scroll-margin-top:12px}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.cnt{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.method{background:var(--paper);border-radius:12px;padding:12px 14px;font-size:15px;border-left:4px solid var(--acc)}
+.list{display:flex;flex-direction:column}
+.it{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.it:last-child{border-bottom:none}
+.n{font-family:"Grandstander",sans-serif;font-weight:800;color:var(--muted)}
+.b{display:flex;flex-direction:column;gap:8px}
+.q{font-size:18px;max-width:64ch}
+.ex{font-family:"Grandstander",sans-serif;font-size:24px;font-variant-numeric:tabular-nums}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input.num{font:inherit;font-size:20px;font-weight:700;width:96px;padding:5px 8px;border-radius:10px;border:2px solid var(--line);background:var(--paper);color:var(--ink);text-align:center;font-variant-numeric:tabular-nums}
+input.num:focus{outline:3px solid var(--gold);outline-offset:1px;border-color:var(--ink)}
+input.num.filled{border-color:var(--acc)}
+body.teacher input.num.right{border-color:var(--ok);background:var(--ok-soft)}
+body.teacher input.num.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.btn{font:inherit;font-weight:700;font-size:15px;padding:8px 16px;border-radius:10px;border:2px solid var(--ink);background:var(--ink);color:var(--paper);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)} .btn.small{padding:5px 11px;font-size:14px}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.pair{font-size:14px;color:var(--acc);font-weight:500}
+.am{display:flex;flex-direction:column;gap:8px;padding:14px 0;border-bottom:1px solid var(--line)}
+.am:last-child{border-bottom:none}
+.am svg{max-width:100%;height:auto;display:block}
+.amgrid{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center}
+.amgrid span.l{font-size:14px;color:var(--muted)}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{border:1.5px solid var(--line);padding:6px 8px;text-align:center}
+th{font-family:"Grandstander",sans-serif;font-size:18px;background:var(--paper)}
+td input.num{width:84px;font-size:17px;padding:4px 6px}
+.done{border:2px solid var(--acc)}
+textarea{font:inherit;font-size:13px;width:100%;min-height:120px;border-radius:10px;border:2px solid var(--line);background:var(--paper);color:var(--ink);padding:10px}
+.fb{font-size:14px;min-height:1.3em;color:var(--ok)}
+.teacherbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;color:var(--muted)}
+.tpanel{display:none;flex-direction:column;gap:10px}
+body.teacher .tpanel{display:flex}
+.score{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.score div{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px}
+.score b{display:block;font-family:"Grandstander",sans-serif;font-size:22px;font-variant-numeric:tabular-nums}
+.mist{margin:0;padding-left:20px;font-size:14px}
+@media (max-width:480px){ section.card{padding:16px} .q{font-size:17px} }
+.pk button[aria-pressed="true"]{background:var(--gold-soft);border-color:var(--ink)}
+[hidden]{display:none!important}
+.shapes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.shape{border:1.5px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center}
+.hint{font-size:14px;color:var(--muted)}
+.day{font-family:"Grandstander",sans-serif;font-size:15px;color:var(--warm);font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+h3{margin:8px 0 0;font-size:19px;font-family:"Grandstander",sans-serif;border-top:2px dashed var(--line);padding-top:12px}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-family:"Grandstander",sans-serif;font-size:20px;line-height:1.05;margin:0 4px}
+.frac i{font-style:normal;border-top:2px solid var(--ink);padding-top:1px}
+</style>
+<body>
+<div class="wrap">
+  <header style="display:flex;flex-direction:column;gap:10px">
+    <span class="eyebrow" id="eb">MathMind Online · Homework 19</span>
+    <h1>Review: Two-Step Equations, Fractions, Inches (3 days)</h1>
+    <p class="lead">Type your answers. You will not see right or wrong here. Every answer is <b>sent to Madina automatically</b>. Use paper for thinking. You can stop and come back later.</p><p class="lead" id="hi" hidden></p>
+    <p class="lead"><b>One day at a time (about 25–30 minutes).</b> Pick any 3 days before the next lesson.</p>
+    <nav class="jump" aria-label="Days"><a href="#s1">Day 1</a><a href="#s2">Day 2</a><a href="#s3">Day 3</a><a href="#s5">Finish</a></nav>
+  </header>
+
+  <section class="card">
+    <h2>Remember</h2>
+    <div class="method"><b>Two-step equations:</b> 4x means 4 <b>times</b> x.<br>4x + 6 = 30 → undo + 6: 4x = 24 → undo × 4: x = 24 <b>÷</b> 4 = 6.<br>4x − 6 = 30 → undo − 6: 4x = 30 <b>+</b> 6 = 36 → x = 9.<br>Put your x back and check.</div>
+    <div class="method"><b>Same top number:</b> the same number of pieces. More parts → smaller pieces. So 3 fourths are more than 3 eighths.</div>
+    <div class="method"><b>Fractions on a number line:</b> count the equal spaces between 0 and 1: that is the bottom. Count the jumps from 0 to the dot: that is the top.</div>
+    <div class="method"><b>Ruler:</b> read the whole inches first, then count the fourths.</div>
+    <div class="method"><b>Gaps:</b> in a line, gaps = things − 1. Around a circle, gaps = things.</div>
+    <div class="method"><b>L-shape:</b> area = cut it into 2 rectangles and add. Perimeter = walk around, add all 6 sides.</div>
+  </section>
+  <section class="card" id="s1">
+    <div class="head"><h2>Day 1</h2><span class="cnt" id="c1"></span></div>
+    <h3>A. Numbers</h3><div class="list" id="d1n"></div>
+    <h3>B. Word Problems</h3><div class="list" id="d1w"></div>
+    <h3>C. Equations</h3><div class="list" id="d1e"></div>
+    <h3>D. Fractions</h3><div class="list" id="d1f"></div><div class="list" id="d1fp"></div>
+    <h3>E. Inches</h3><div class="list" id="d1i"></div>
+    <h3>F. Shapes, Lines, Angles</h3><div class="list" id="d1gp"></div><div class="list" id="d1g"></div>
+    <h3>G. Puzzle</h3><div class="list" id="d1o"></div>
+  </section>
+  <section class="card" id="s2">
+    <div class="head"><h2>Day 2</h2><span class="cnt" id="c2"></span></div>
+    <h3>A. Numbers</h3><div class="list" id="d2n"></div>
+    <h3>B. Word Problems</h3><div class="list" id="d2w"></div>
+    <h3>C. Equations</h3><div class="list" id="d2e"></div>
+    <h3>D. Fractions</h3><div class="list" id="d2f"></div><div class="list" id="d2fp"></div>
+    <h3>E. Inches</h3><div class="list" id="d2i"></div>
+    <h3>F. Shapes, Lines, Angles</h3><div class="list" id="d2gp"></div><div class="list" id="d2g"></div>
+    <h3>G. Puzzle</h3><div class="list" id="d2o"></div>
+  </section>
+  <section class="card" id="s3">
+    <div class="head"><h2>Day 3</h2><span class="cnt" id="c3"></span></div>
+    <h3>A. Numbers</h3><div class="list" id="d3n"></div>
+    <h3>B. Word Problems</h3><div class="list" id="d3w"></div>
+    <h3>C. Equations</h3><div class="list" id="d3e"></div>
+    <h3>D. Fractions</h3><div class="list" id="d3f"></div><div class="list" id="d3fp"></div>
+    <h3>E. Inches</h3><div class="list" id="d3i"></div>
+    <h3>F. Shapes, Lines, Angles</h3><div class="list" id="d3gp"></div><div class="list" id="d3g"></div>
+    <h3>G. Puzzle</h3><div class="list" id="d3o"></div>
+  </section>
+  <section class="card done" id="s5">
+    <h2>Finish</h2><p class="q" id="filled"></p>
+    <div class="row"><button class="btn" id="finish">I'm done!</button><span class="fb" id="ffb"></span></div>
+    <p class="hint" id="net"></p>
+  </section>
+</div>
+
+<script>
+(function(){
+  const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+  const num=v=>{ const m=String(v).replace(/[^0-9]/g,''); return m===''?NaN:parseInt(m,10); };
+  const ITEMS=[]; const SEC={1:'Numbers',2:'Word problems',3:'Equations',4:'Fractions',5:'Inches',6:'Shapes, lines, angles',7:'Puzzle'}; let DAY=1;
+  const add=(id,sec,ans,label,pick)=>ITEMS.push({id,sec,ans,label,pick,day:DAY});
+  const val=it=>it.pick ? ($('#'+it.id).dataset.v||'') : $('#'+it.id).value.trim();
+  const ok=(it,v)=> it.pick ? v===it.ans : num(v)===it.ans;
+  const tx=s=>String(s).replace(/<[^>]+>/g,'').trim();
+  function rows(host,sec,pref,items,start){ start=start||0;
+    $(host).innerHTML=items.map((it,k)=>'<div class="it"><span class="n">'+(start+k+1)+'.</span><div class="b"><div class="'+(it.cls||'q')+'">'+it.q+'</div><div class="row">'+it.f.map((f,j)=>'<span>'+f[0]+'</span><input class="num" id="'+pref+k+'_'+j+'" inputmode="numeric" aria-label="'+(tx(f[0])||'Answer')+'">'+(f[2]?'<span>'+f[2]+'</span>':'')).join('')+'</div></div></div>').join('');
+    items.forEach((it,k)=>it.f.forEach((f,j)=>add(pref+k+'_'+j,sec,f[1],'Day '+DAY+': '+(it.lab||('#'+(k+1)))+(it.f.length>1?' ('+(tx(f[0])||j+1)+')':''))));
+  }
+  function picks(host,sec,pref,items,opts,start){ start=start||0;
+    $(host).innerHTML=items.map((p,k)=>'<div class="it"><span class="n">'+(start+k+1)+'.</span><div class="b"><div class="q">'+p[0]+'</div><div class="row pk" id="'+pref+k+'">'+(p[3]||opts).map(o=>'<button class="btn ghost" data-v="'+o+'" aria-pressed="false">'+o+'</button>').join('')+'</div></div></div>').join('');
+    items.forEach((p,k)=>add(pref+k,sec,p[1],'Day '+DAY+': '+p[2],1));
+  }
+  const X=(s,a)=>({q:s+' =',cls:'ex',f:[['',a]],lab:s});
+  const Q=(q,f,lab)=>({q,f,lab});
+
+  /* ---- pictures ---- */
+  function lines(kind,rot){ const c=[80,55], r=(p,a)=>{ const t=a*Math.PI/180; return [c[0]+(p[0]-c[0])*Math.cos(t)-(p[1]-c[1])*Math.sin(t), c[1]+(p[0]-c[0])*Math.sin(t)+(p[1]-c[1])*Math.cos(t)]; };
+    const seg=(a,b,col)=>{ const A=r(a,rot), B=r(b,rot); return '<line x1="'+A[0].toFixed(1)+'" y1="'+A[1].toFixed(1)+'" x2="'+B[0].toFixed(1)+'" y2="'+B[1].toFixed(1)+'" stroke="'+col+'" stroke-width="4" stroke-linecap="round"/>'; };
+    let g='';
+    if(kind==='par') g=seg([15,35],[145,35],'var(--warm)')+seg([15,75],[145,75],'var(--oly)');
+    if(kind==='perp'){ g=seg([15,55],[145,55],'var(--warm)')+seg([80,5],[80,105],'var(--oly)'); const m=[[80,45],[90,45],[90,55]].map(p=>r(p,rot)); g+='<polyline points="'+m.map(p=>p.map(x=>x.toFixed(1)).join(',')).join(' ')+'" fill="none" stroke="var(--ink)" stroke-width="2"/>'; }
+    if(kind==='int') g=seg([15,55],[145,55],'var(--warm)')+seg([45,100],[115,10],'var(--oly)');
+    return '<svg viewBox="0 0 160 110" width="150" role="img" aria-label="two lines" style="display:block">'+g+'</svg>'; }
+  function angle(deg,rot){ rot=rot||0; const v=[30,95], R=110, a0=-rot*Math.PI/180, a1=-(rot+deg)*Math.PI/180, p=a=>[v[0]+R*Math.cos(a),v[1]+R*Math.sin(a)];
+    const A=p(a0), B=p(a1), q=(a,rr)=>[v[0]+rr*Math.cos(a),v[1]+rr*Math.sin(a)];
+    let mk; if(deg===90){ const u=q(a0,14), w=q(a1,14), z=[u[0]+w[0]-v[0],u[1]+w[1]-v[1]]; mk='<polyline points="'+[u,z,w].map(t=>t.map(x=>x.toFixed(1)).join(',')).join(' ')+'" fill="none" stroke="var(--ink)" stroke-width="2"/>'; }
+    else { const s=q(a0,22), e=q(a1,22); mk='<path d="M'+s[0].toFixed(1)+' '+s[1].toFixed(1)+' A22 22 0 0 0 '+e[0].toFixed(1)+' '+e[1].toFixed(1)+'" fill="none" stroke="var(--gold)" stroke-width="3"/>'; }
+    const xs=[v[0],A[0],B[0]], ys=[v[1],A[1],B[1]], x0=Math.min(...xs)-8, y0=Math.min(...ys)-8, w=Math.max(...xs)-x0+8, h=Math.max(...ys)-y0+8;
+    return '<svg viewBox="'+x0.toFixed(0)+' '+y0.toFixed(0)+' '+w.toFixed(0)+' '+h.toFixed(0)+'" width="'+Math.min(170,w).toFixed(0)+'" role="img" aria-label="an angle" style="display:block;max-width:100%;height:auto"><line x1="'+v[0]+'" y1="'+v[1]+'" x2="'+A[0].toFixed(1)+'" y2="'+A[1].toFixed(1)+'" stroke="var(--ink)" stroke-width="3.5" stroke-linecap="round"/><line x1="'+v[0]+'" y1="'+v[1]+'" x2="'+B[0].toFixed(1)+'" y2="'+B[1].toFixed(1)+'" stroke="var(--ink)" stroke-width="3.5" stroke-linecap="round"/>'+mk+'</svg>'; }
+  function clock(h,m){ const cx=70,cy=70; let g='<circle cx="70" cy="70" r="62" fill="var(--card)" stroke="var(--ink)" stroke-width="3"/>';
+    for(let i=0;i<60;i++){ const a=(i*6-90)*Math.PI/180, r1=i%5?56:51; g+='<line x1="'+(cx+r1*Math.cos(a))+'" y1="'+(cy+r1*Math.sin(a))+'" x2="'+(cx+60*Math.cos(a))+'" y2="'+(cy+60*Math.sin(a))+'" stroke="var(--muted)" stroke-width="'+(i%5?1:2)+'"/>'; }
+    for(let i=1;i<=12;i++){ const a=(i*30-90)*Math.PI/180; g+='<text x="'+(cx+42*Math.cos(a))+'" y="'+(cy+42*Math.sin(a)+5)+'" text-anchor="middle" font-size="13" fill="var(--ink)">'+i+'</text>'; }
+    const ma=(m*6-90)*Math.PI/180, ha=((h%12+m/60)*30-90)*Math.PI/180;
+    g+='<line x1="70" y1="70" x2="'+(cx+28*Math.cos(ha))+'" y2="'+(cy+28*Math.sin(ha))+'" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/><line x1="70" y1="70" x2="'+(cx+48*Math.cos(ma))+'" y2="'+(cy+48*Math.sin(ma))+'" stroke="var(--warm)" stroke-width="3" stroke-linecap="round"/><circle cx="70" cy="70" r="4" fill="var(--ink)"/>';
+    return '<svg viewBox="0 0 140 140" width="130" role="img" aria-label="analog clock" style="display:block">'+g+'</svg>'; }
+  const LET={H:[[10,5,10,85],[50,5,50,85],[10,45,50,45]],T:[[5,5,55,5],[30,5,30,85]],N:[[10,5,10,85],[50,5,50,85],[10,5,50,85]],V:[[5,5,30,85],[55,5,30,85]],E:[[10,5,10,85],[10,5,50,5],[10,45,42,45],[10,85,50,85]],Z:[[8,5,52,5],[52,5,8,85],[8,85,52,85]],L:[[12,5,12,85],[12,85,50,85]],F:[[10,5,10,85],[10,5,50,5],[10,45,42,45]],M:[[8,85,8,5],[8,5,30,50],[30,50,52,5],[52,5,52,85]],X:[[5,5,55,85],[55,5,5,85]]};
+  const letter=k=>'<svg viewBox="-2 0 64 90" width="58" role="img" aria-label="letter '+k+'" style="display:block">'+LET[k].map(s=>'<line x1="'+s[0]+'" y1="'+s[1]+'" x2="'+s[2]+'" y2="'+s[3]+'" stroke="var(--ink)" stroke-width="7" stroke-linecap="round"/>').join('')+'</svg>';
+  /* any polygon; right angles get a small square mark */
+  function pg(P){ let m=''; const n=P.length;
+    P.forEach((v,i)=>{ const a=P[(i+n-1)%n], c=P[(i+1)%n], u=[a[0]-v[0],a[1]-v[1]], w=[c[0]-v[0],c[1]-v[1]], lu=Math.hypot(u[0],u[1]), lw=Math.hypot(w[0],w[1]);
+      if(Math.abs(u[0]*w[0]+u[1]*w[1])/(lu*lw)<0.03){ const d=9, p1=[v[0]+d*u[0]/lu,v[1]+d*u[1]/lu], p3=[v[0]+d*w[0]/lw,v[1]+d*w[1]/lw], p2=[p1[0]+d*w[0]/lw,p1[1]+d*w[1]/lw];
+        m+='<polyline points="'+[p1,p2,p3].map(q=>q.map(x=>x.toFixed(1)).join(',')).join(' ')+'" fill="none" stroke="var(--ink)" stroke-width="1.5"/>'; } });
+    const xs=P.map(p=>p[0]), ys=P.map(p=>p[1]), W=Math.max(...xs)+8, H=Math.max(...ys)+8;
+    return '<svg viewBox="0 0 '+W+' '+H+'" width="'+Math.min(140,W)+'" role="img" aria-label="a shape" style="display:block;max-width:100%;height:auto"><polygon points="'+P.map(p=>p.map(x=>x.toFixed(1)).join(',')).join(' ')+'" fill="var(--acc-soft)" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>'+m+'</svg>'; }
+  const SHP={rtri:[[15,90],[15,10],[125,90]],otri:[[8,80],[130,80],[50,48]],trap:[[10,15],[90,15],[120,80],[10,80]],para:[[5,15],[90,15],[125,80],[40,80]],rect:[[5,15],[125,15],[125,75],[5,75]],sq:[[10,10],[80,10],[80,80],[10,80]],hex:[...Array(6)].map((_,i)=>[60+50*Math.cos(i*Math.PI/3),52+50*Math.sin(i*Math.PI/3)])};
+  const LN=['parallel','perpendicular','intersecting (not perpendicular)'], AN=['acute','right','obtuse'], LTO=['parallel only','perpendicular only','both','neither'];
+  const ANG=['right =','acute =','obtuse ='];
+  const B=(q,f,lab)=>({q,f,lab,cls:'ex'});
+
+
+  /* symmetry pictures */
+  const sfig=(pts,ln,lab)=>'<svg viewBox="0 0 160 120" width="150" role="img" aria-label="'+(lab||'a shape')+'" style="display:block;max-width:100%;height:auto"><polygon points="'+pts.map(p=>p.join(',')).join(' ')+'" fill="var(--acc-soft)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>'+(ln?'<line x1="'+ln[0]+'" y1="'+ln[1]+'" x2="'+ln[2]+'" y2="'+ln[3]+'" stroke="var(--warm)" stroke-width="3" stroke-dasharray="7 6"/>':'')+'</svg>';
+  const reg_n=n=>{ const r=50, a0=n%2?-Math.PI/2:-Math.PI/2+Math.PI/n; return Array.from({length:n},(_,i)=>[ (80+r*Math.cos(a0+2*Math.PI*i/n)).toFixed(1), (62+r*Math.sin(a0+2*Math.PI*i/n)).toFixed(1) ]); };
+  const RECT=[[20,25],[140,25],[140,95],[20,95]], SQ=[[40,20],[120,20],[120,100],[40,100]], PAR=[[45,25],[150,25],[115,95],[10,95]], ISO=[[80,10],[140,105],[20,105]], ARR=[[15,45],[95,45],[95,18],[145,60],[95,102],[95,75],[15,75]], RH=[[80,15],[150,60],[80,105],[10,60]], HEART=[[80,105],[20,50],[30,20],[60,15],[80,35],[100,15],[130,20],[140,50]];
+  LET.F=[[10,5,10,85],[10,5,50,5],[10,45,40,45]]; LET.M=[[8,85,8,5],[8,5,30,50],[30,50,52,5],[52,5,52,85]];
+  const YN=['yes','no'], MB=(a,b)=>[a,b];
+  /* equation with a box: 2 answer boxes */
+  const BX=(eq,box,x,lab)=>Q('Solve <b>'+eq+'</b>.<br>Step 1: the box (bracket) = □ · Step 2: x = □',[['Step 1: box =',box],['Step 2: x =',x]],lab||eq);
+  const TW=(eq,first,firstLab,x)=>Q('Solve <b>'+eq+'</b>.<br>Step 1: '+firstLab+' □ · Step 2: x = □',[['Step 1: '+firstLab,first],['Step 2: x =',x]],eq);
+  const OP=(eq,n,k,kx,x)=>Q('Solve <b>'+eq+'</b> by opening the brackets.<br>Step 1: '+kx+' + □ = … · Step 2: '+kx+' = □ · Step 3: x = □',[['Step 1: □ =',n],['Step 2: '+kx+' =',k],['Step 3: x =',x]],eq);
+
+  const QN=['square','rectangle','rhombus','parallelogram','trapezoid'], SQ45=[[50,5],[95,50],[50,95],[5,50]];
+  /* ---- angle picture: the coloured part is the angle ---- */
+  function ang(deg,rot){ rot=rot||0; const v=[80,62], R=54, r=28, t=a=>-(a)*Math.PI/180, P=(a,rr)=>[v[0]+rr*Math.cos(t(a)),v[1]+rr*Math.sin(t(a))], f=p=>p.map(x=>x.toFixed(1)).join(' ');
+    const A=P(rot,R), B=P(rot+deg,R); let g='';
+    if(deg>=360){ g+='<circle cx="'+v[0]+'" cy="'+v[1]+'" r="'+r+'" fill="var(--gold)" fill-opacity=".45" stroke="var(--gold)" stroke-width="3"/>'; const h=P(rot+330,r); g+='<path d="M'+f(h)+' l6 -7 M'+f(h)+' l9 2" stroke="var(--gold)" stroke-width="3" fill="none"/>'; }
+    else if(deg===90){ const u=P(rot,20), w=P(rot+90,20), z=[u[0]+w[0]-v[0],u[1]+w[1]-v[1]]; g+='<path d="M'+f(v)+' L'+f(u)+' L'+f(z)+' L'+f(w)+' Z" fill="var(--gold)" fill-opacity=".45" stroke="var(--ink)" stroke-width="2"/>'; }
+    else { const s=P(rot,r), e=P(rot+deg,r); g+='<path d="M'+f(v)+' L'+f(s)+' A'+r+' '+r+' 0 '+(deg>180?1:0)+' 0 '+f(e)+' Z" fill="var(--gold)" fill-opacity=".45" stroke="var(--gold)" stroke-width="3"/>'; }
+    g+='<line x1="'+v[0]+'" y1="'+v[1]+'" x2="'+A[0].toFixed(1)+'" y2="'+A[1].toFixed(1)+'" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/>';
+    if(deg<360) g+='<line x1="'+v[0]+'" y1="'+v[1]+'" x2="'+B[0].toFixed(1)+'" y2="'+B[1].toFixed(1)+'" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/>';
+    g+='<circle cx="'+v[0]+'" cy="'+v[1]+'" r="4" fill="var(--ink)"/>';
+    return '<svg viewBox="0 0 160 124" width="200" role="img" aria-label="an angle" style="display:block">'+g+'</svg>'; }
+  const AN6=['acute','right','obtuse','straight','reflex','full turn'];
+  const AQ='Name the coloured angle.';
+  const grid2=(c,r)=>{ const s=30; let g=''; for(let i=0;i<c;i++) for(let j=0;j<r;j++) g+='<rect x="'+(4+i*s)+'" y="'+(4+j*s)+'" width="'+s+'" height="'+s+'" fill="var(--acc-soft)" stroke="var(--ink)" stroke-width="2.5"/>'; return '<svg viewBox="0 0 '+(c*s+8)+' '+(r*s+8)+'" width="'+(c*s+8)+'" role="img" aria-label="'+c+' by '+r+' grid of squares" style="display:block">'+g+'</svg>'; };
+  const rectf=(w,h,lw,lh)=>{ const k=Math.min(150/w,90/h,16), W=w*k, H=h*k; return '<svg viewBox="0 0 '+(W+70)+' '+(H+40)+'" width="'+Math.min(240,W+70)+'" role="img" aria-label="a rectangle" style="display:block;max-width:100%;height:auto"><rect x="10" y="10" width="'+W+'" height="'+H+'" fill="var(--acc-soft)" stroke="var(--ink)" stroke-width="3"/><text x="'+(10+W/2)+'" y="'+(H+32)+'" text-anchor="middle" font-size="15" fill="var(--ink)">'+lw+'</text><text x="'+(W+16)+'" y="'+(10+H/2+5)+'" font-size="15" fill="var(--ink)">'+lh+'</text></svg>'; };
+  const T2=(eq,kx,first,x,undo)=>Q('Solve <b>'+eq+'</b>.<br>Step 1: '+undo+' → '+kx+' = □ · Step 2: x = □',[['Step 1: '+kx+' =',first],['Step 2: x =',x]],'2-step '+eq);
+  const E1=(eq,x)=>Q('Solve <b>'+eq+'</b>',[['x =',x]],'1-step '+eq);
+  const MS=['the 1st way','the 2nd way'];
+
+  /* L-shape: left column a wide, step down at c, whole W × H; dashed cut at y=c */
+  const Lsh=(a,c,W,H,cut)=>{ const u=22,x=34,y=22,t=(X,Y,v)=>'<text x="'+X+'" y="'+Y+'" text-anchor="middle" dominant-baseline="middle" font-family="Grandstander" font-size="16" fill="var(--ink)">'+v+'</text>';
+    return '<svg viewBox="0 0 '+(x+W*u+30)+' '+(y+H*u+26)+'" width="'+(x+W*u+30)+'" role="img" aria-label="an L-shape" style="display:block;max-width:100%;height:auto"><polygon points="'+[[0,0],[a,0],[a,c],[W,c],[W,H],[0,H]].map(p=>(x+p[0]*u)+','+(y+p[1]*u)).join(' ')+'" fill="var(--acc-soft)" stroke="var(--ink)" stroke-width="2.5"/>'+(cut?'<line x1="'+x+'" y1="'+(y+c*u)+'" x2="'+(x+a*u)+'" y2="'+(y+c*u)+'" stroke="var(--warm)" stroke-width="3" stroke-dasharray="7 5"/>':'')
+      +t(x+a*u/2,y-11,a)+t(x+a*u+12,y+c*u/2,c)+t(x+W*u+14,y+(c+H)*u/2,H-c)+t(x+W*u/2,y+H*u+14,W)+t(x-14,y+H*u/2,H)+'</svg>'; };
+  const PT=(n,d,N,one,all)=>Q('Find <b>'+n+'/'+d+'</b> of <b>'+N+'</b>.',[['one part =',one],[n+' parts =',all]],n+'/'+d+' of '+N);
+  const WH=(n,d,v,one,all)=>Q('<b>'+n+'/'+d+'</b> of a number is <b>'+v+'</b>. What is the whole number?',[['one part =',one],['whole =',all]],n+'/'+d+' is '+v+' → whole');
+  const CN=(q,a,lab)=>Q(q,[['=',a]],lab);
+  const L3=(a,c,W,H,star)=>Q((star?'⭐ ':'')+'Cut this L-shape along the dashed line. Find the area of each rectangle, then add.'+Lsh(a,c,W,H,1),[['top area =',a*c],['bottom area =',W*(H-c)],['whole area =',a*c+W*(H-c)]],'L '+W+' × '+H+' by parts');
+  const L2=(a,c,W,H)=>Q('Find the area and the perimeter of this L-shape.'+Lsh(a,c,W,H,0),[['area =',a*c+W*(H-c)],['perimeter =',2*(W+H)]],'L '+W+' × '+H);
+  const strip5='<svg viewBox="0 0 208 42" width="208" role="img" aria-label="a strip of 5 squares" style="display:block">'+[0,1,2,3,4].map(i=>'<rect x="'+(4+i*40)+'" y="4" width="40" height="34" fill="var(--acc-soft)" stroke="var(--ink)" stroke-width="2.5"/>').join('')+'</svg>';
+  /* ---------- HW19 ---------- */
+  const nw=(n,w,k)=>{ const L=360,x0=20,N=n*w; let g='<line x1="'+x0+'" y1="30" x2="'+(x0+L)+'" y2="30" stroke="var(--ink)" stroke-width="2.5"/>';
+    for(let i=0;i<=N;i++){ const x=(x0+L*i/N).toFixed(1), W=i%n===0; g+='<line x1="'+x+'" y1="'+(W?16:23)+'" x2="'+x+'" y2="'+(W?44:37)+'" stroke="var(--ink)" stroke-width="'+(W?3:2)+'"/>'; if(W) g+='<text x="'+x+'" y="62" text-anchor="middle" font-size="16" font-weight="700" fill="var(--ink)">'+i/n+'</text>'; }
+    g+='<circle cx="'+(x0+L*k/N).toFixed(1)+'" cy="30" r="8" fill="var(--warm)" stroke="var(--ink)" stroke-width="1.5"/>';
+    return '<svg viewBox="0 0 400 70" width="400" role="img" aria-label="number line from 0 to '+w+', every whole is cut into '+n+' parts" style="display:block;max-width:100%;height:auto">'+g+'</svg>'; };
+  /* ruler 0..6 inches in fourths; a bar from a to b (in fourths) */
+  const inchRuler=(a,b)=>{ const u=16,x0=18; let g='<rect x="'+(x0+a*u)+'" y="8" width="'+(b-a)*u+'" height="20" rx="4" fill="var(--gold)" stroke="var(--ink)" stroke-width="2"/><rect x="6" y="36" width="'+(24*u+24)+'" height="52" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/>';
+    [a,b].forEach(k=>{ g+='<line x1="'+(x0+k*u)+'" y1="28" x2="'+(x0+k*u)+'" y2="36" stroke="var(--warm)" stroke-width="2"/>'; });
+    for(let i=0;i<=24;i++){ const x=x0+i*u, h=i%4===0?24:i%2===0?16:10; g+='<line x1="'+x+'" y1="36" x2="'+x+'" y2="'+(36+h)+'" stroke="var(--ink)" stroke-width="'+(i%4?1.5:2.5)+'"/>'; if(i%4===0) g+='<text x="'+x+'" y="78" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)">'+i/4+'</text>'; }
+    return '<svg viewBox="0 0 416 94" width="416" role="img" aria-label="a ruler with inches, each inch is cut into 4 parts" style="display:block;max-width:100%;height:auto">'+g+'</svg>'; };
+
+  const fr=(a,b)=>'<span class="frac">'+a+'<i>'+b+'</i></span>';
+  const W=(q,l,a,lab)=>Q(q,[[l,a]],lab);
+  const TM=(q,h,m,lab)=>Q(q,[['ends at: hour =',h],['minutes =',m]],lab);
+  const EX=(eq,x)=>Q('<b>'+eq+'</b>',[['x =',x]],'x in '+eq);
+  const NL=(n,k)=>Q(nw(n,1,k)+'What fraction is at the <b>dot</b>?',[['top =',k],['bottom =',n]],'dot at '+k+' of '+n);
+  const EF=(a,b,d,v)=>Q(fr(a,b)+' = '+fr('□',d),[['□ =',v]],a+'/'+b+' = ?/'+d);
+  const PN=(a,b,n,v)=>Q('Find <b>'+fr(a,b)+' of '+n+'</b>.',[['=',v]],a+'/'+b+' of '+n);
+  const CP=(a,b,c,d,r)=>[fr(a,b)+' &nbsp;?&nbsp; '+fr(c,d),r,a+'/'+b+' ? '+c+'/'+d,['&lt;','&gt;','equal']];
+  const RU=(i,k)=>Q(inchRuler(0,4*i+k)+'How long is the yellow stick?',[['inches =',i],['and fourths =',k]],'stick '+i+' in and '+k+' fourths');
+  const RS=(a,b)=>Q(inchRuler(4*a,4*b)+'Look: the stick does <b>not</b> start at 0. How long is it?',[['inches =',b-a]],'stick from '+a+' to '+b);
+  const AN4=['acute','right','obtuse','straight'], QD=['square','rectangle','rhombus','trapezoid'], LN3=['parallel','perpendicular','neither'];
+  const DG=(d,r)=>['An angle of <b>'+d+'°</b> is…',r,'angle '+d+'°',AN4];
+  const LQ=(k,rot,r)=>[lines(k,rot)+'These two lines are…',r,'lines '+k,LN3];
+  const SD=(p,k,o)=>Q('The perimeter of a rectangle is <b>'+p+' cm</b>. One side is <b>'+k+' cm</b>. How long is the <b>other side</b>?',[['cm =',o]],'P '+p+', side '+k);
+  function day(n,o){ DAY=n; const p='#d'+n;
+    rows(p+'n',1,'n'+n,o.n,0); rows(p+'w',2,'w'+n,o.w,0); rows(p+'e',3,'e'+n,o.e,0);
+    rows(p+'f',4,'f'+n,o.f,0); picks(p+'fp',4,'fp'+n,o.fp,[],o.f.length); rows(p+'i',5,'i'+n,o.i,0);
+    picks(p+'gp',6,'gp'+n,o.gp,[],0); rows(p+'g',6,'g'+n,o.g,o.gp.length); rows(p+'o',7,'o'+n,o.o,0); }
+
+  day(1,{n:[X('820 − 350',470),X('503 − 267',236),X('468 + 275',743),X('4 × 19 × 25',1900),X('70 − 6 × (13 − 5)',22),X('110 − (60 − 25)',75)],
+    w:[W('Mia has 6 boxes with 8 crayons in each box. She gives away 15 crayons. How many crayons are <b>left</b>?','crayons =',33,'6 × 8 − 15'),
+      W('<b>9 trees</b> stand in a straight row. There are <b>5 meters</b> between neighbors. How far is it from the first tree to the last tree?','meters =',40,'9 trees in a row, 5 m'),
+      TM('A game starts at <b>4:35</b> and lasts <b>45 minutes</b>. When does it end?',5,20,'4:35 + 45 min')],
+    e:[EX('x − 38 = 47',85),EX('9 × x = 63',7),EX('4x + 7 = 35',7),EX('6x + 5 = 53',8),EX('5x − 8 = 32',8),EX('3x − 9 = 18',9)],
+    f:[NL(6,5),NL(8,3),EF(1,3,9,3),PN(3,4,32,24)], fp:[CP(3,4,3,8,'>'),CP(2,6,2,3,'<'),CP(5,8,5,6,'<')],
+    i:[RU(3,1),RS(1,5)],
+    gp:[LQ('perp',35,'perpendicular'),DG(105,'obtuse'),['I have <b>4 equal sides</b>, but <b>no</b> right angles. Who am I?','rhombus','riddle: 4 equal sides, no right angles',QD]],
+    g:[W('A <b>square</b> has a perimeter of <b>28 cm</b>. What is its <b>area</b>?','sq cm =',49,'square P 28, area'),L2(4,3,9,5),SD(32,7,9)],
+    o:[W('Every day a snail climbs <b>5 feet</b> up a wall. Every night it slides <b>2 feet</b> down. How high is it after <b>3 days and 3 nights</b>?','feet =',9,'snail, up 5, down 2, 3 days and nights')]});
+
+  day(2,{n:[X('740 − 280',460),X('700 − 418',282),X('356 + 389',745),X('5 × 17 × 4',340),X('90 − 7 × (15 − 6)',27),X('130 − (45 + 35)',50)],
+    w:[W('A shop has 7 shelves with 9 books on each shelf. Then 20 more books come. How many books are there <b>now</b>?','books =',83,'7 × 9 + 20'),
+      W('<b>8 flags</b> stand <b>around</b> a round pool. There are <b>6 meters</b> between neighbors. How long is the walk all the way around?','meters =',48,'8 flags around a pool, 6 m'),
+      TM('A bus leaves at <b>2:40</b>. The trip takes <b>35 minutes</b>. When does the bus arrive?',3,15,'2:40 + 35 min')],
+    e:[EX('46 + x = 92',46),EX('x ÷ 7 = 6',42),EX('5x + 9 = 54',9),EX('8x + 4 = 60',7),EX('7x − 6 = 36',6),EX('4x − 5 = 27',8)],
+    f:[NL(4,3),NL(10,7),EF(3,4,12,9),PN(2,7,42,12)], fp:[CP(4,9,4,5,'<'),CP(7,8,7,10,'>'),CP(5,9,2,9,'>')],
+    i:[RU(2,3),RS(2,6)],
+    gp:[LQ('par',30,'parallel'),DG(90,'right'),['I have <b>4 right angles</b>, but my sides are <b>not</b> all equal. Who am I?','rectangle','riddle: 4 right angles, not all sides equal',QD]],
+    g:[W('How many <b>edges</b> does a <b>cube</b> have?','edges =',12,'cube edges'),L2(3,5,7,8),SD(38,11,8)],
+    o:[W('A frog sits on number <b>0</b> of a number line. It jumps <b>7 forward</b>, then <b>3 back</b>, then again <b>7 forward</b>, <b>3 back</b>, and so on. On what number is it after <b>6 jumps</b>?','number =',12,'frog +7 −3, 6 jumps')]});
+
+  day(3,{n:[X('930 − 460',470),X('802 − 537',265),X('587 + 264',851),X('2 × 36 × 5',360),X('9 × (12 − 7) + 18',63),X('100 − (80 − 45)',65)],
+    w:[W('A teacher has 75 stickers. She gives 8 stickers to each of 9 children. How many stickers are <b>left</b>?','stickers =',3,'75 − 8 × 9'),
+      W('A straight path is <b>28 meters</b> long. Lamps stand from the beginning to the end, one every <b>4 meters</b>. How many <b>lamps</b> are there?','lamps =',8,'28 m, a lamp every 4 m'),
+      TM('A cake goes into the oven at <b>10:45</b> and bakes for <b>50 minutes</b>. When is it ready?',11,35,'10:45 + 50 min')],
+    e:[EX('80 − x = 34',46),EX('x ÷ 8 = 9',72),EX('3x + 8 = 32',8),EX('7x + 9 = 58',7),EX('6x − 4 = 50',9),EX('9x − 7 = 47',6)],
+    f:[NL(8,7),NL(3,2),EF(5,6,12,10),PN(5,9,36,20)], fp:[CP(6,7,6,11,'>'),CP(3,10,3,5,'<'),CP(1,2,4,8,'equal')],
+    i:[RU(4,2),RS(1,4)],
+    gp:[LQ('int',15,'neither'),DG(65,'acute'),['I have <b>exactly one</b> pair of parallel sides. Who am I?','trapezoid','riddle: exactly one pair of parallel sides',QD]],
+    g:[Q(sfig(SQ)+'How many <b>lines of symmetry</b> does a square have?',[['lines =',4]],'square symmetry'),L2(5,2,8,6),SD(44,14,8)],
+    o:[W('There are bikes (2 wheels) and tricycles (3 wheels) in a yard: <b>7 together</b>, with <b>17 wheels</b>. How many <b>tricycles</b> are there?','tricycles =',3,'7 bikes and tricycles, 17 wheels')]});
+
+  /* state + sending (one row per answer box) */
+  const QS=new URLSearchParams(location.search); const KID=(QS.get('k')||'').replace(/[^a-z0-9]/gi,''); const NAME=(QS.get('n')||'').slice(0,30);
+  const URL_=(window.MATHMIND||{}).SCRIPT_URL||''; const HW='hw19';
+  if(NAME){ $('#hi').hidden=false; $('#hi').textContent='Hi, '+NAME+'! ★'; $('#eb').textContent='MathMind Online · '+NAME+' · Homework 19'; }
+  const SK='mm-hw19-'+(KID||'x');
+  let S={v:{},sent:{},queue:[],tries:{}}; try{ S=Object.assign(S,JSON.parse(localStorage.getItem(SK)||'{}')); }catch(e){}
+  const save=()=>{ try{ localStorage.setItem(SK,JSON.stringify(S)); }catch(e){} };
+  function post(o){ return fetch(URL_,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}); }
+  function flush(){ if(!URL_||!KID||!S.queue.length){ net(); return; } const batch=S.queue.slice();
+    batch.reduce((p,o)=>p.then(()=>post(o).then(()=>{ S.queue.shift(); save(); })),Promise.resolve()).catch(()=>{}).finally(net); }
+  function net(){ $('#net').textContent = !KID ? 'This link has no student code. Ask Madina for your personal link.' : (S.queue.length ? 'Waiting for the internet to send '+S.queue.length+' answer(s)…' : 'All answers are sent ✓'); }
+  function queue(o){ o.kid=KID; o.ts=new Date().toISOString(); S.queue.push(o); save(); flush(); }
+  const timers={};
+  function sendQ(it){ const v=val(it); if(v==='') return; if(S.sent[it.id]===v) return;
+    S.sent[it.id]=v; S.tries[it.id]=(S.tries[it.id]||0)+1; save();
+    queue({type:'hw',day:HW,item:it.id,section:SEC[it.sec],q:it.label+' → верно: '+it.ans,answer:v,correct:ok(it,v),firstTry:S.tries[it.id]===1,tries:S.tries[it.id]}); }
+  const changed=it=>{ clearTimeout(timers[it.id]); timers[it.id]=setTimeout(()=>sendQ(it),1500); };
+  ITEMS.forEach(it=>{ const el=$('#'+it.id);
+    if(it.pick){ const setv=v=>{ el.dataset.v=v; el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v)); }; if(S.v[it.id]) setv(S.v[it.id]);
+      el.querySelectorAll('button').forEach(b=>b.onclick=()=>{ setv(b.dataset.v); S.v[it.id]=b.dataset.v; save(); counts(); changed(it); }); }
+    else { if(S.v[it.id]!==undefined) el.value=S.v[it.id]; el.classList.toggle('filled',el.value.trim()!=='');
+      el.addEventListener('input',()=>{ S.v[it.id]=el.value; el.classList.toggle('filled',el.value.trim()!==''); save(); counts(); changed(it); });
+      el.addEventListener('blur',()=>{ clearTimeout(timers[it.id]); sendQ(it); }); } });
+  function counts(){ [1,2,3].forEach(d=>{ const its=ITEMS.filter(i=>i.day===d); $('#c'+d).textContent=its.filter(i=>val(i)!=='').length+' of '+its.length+' filled'; });
+    const tot=ITEMS.filter(i=>val(i)!=='').length; $('#filled').textContent='You filled '+tot+' of '+ITEMS.length+' answers.'+(tot<ITEMS.length?' Check if you missed any!':' Great work!'); }
+  counts(); flush(); window.addEventListener('online',flush);
+  /* bring back saved answers from the teacher's sheet (other device / cleared browser) */
+  if(URL_&&KID) fetch(URL_+'?kid='+encodeURIComponent(KID)+'&hw='+encodeURIComponent(HW)).then(r=>r.json()).then(d=>{ if(!d||!d.answers) return;
+    ITEMS.forEach(it=>{ const raw=d.answers[it.id]; if(raw===undefined||raw===null||raw===''||val(it)!=='') return; const v=String(raw); const el=$('#'+it.id);
+      if(it.pick){ el.dataset.v=v; el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v)); } else { el.value=v; el.classList.add('filled'); }
+      S.v[it.id]=v; S.sent[it.id]=v; S.tries[it.id]=S.tries[it.id]||1; });
+    save(); counts(); }).catch(()=>{});
+  $('#finish').onclick=()=>{ ITEMS.forEach(sendQ); const done=ITEMS.filter(i=>val(i)!==''); const right=done.filter(i=>ok(i,val(i))).length;
+    queue({type:'hwdone',day:HW,item:'FINISH',section:'',q:'Homework 19',answer:done.length+' of '+ITEMS.length+' answered',score:right,total:ITEMS.length});
+    $('#ffb').textContent='Thank you! Your homework is sent to Madina ★'; };
+})();
+</script>
+</body>
+</html>
